@@ -9,6 +9,7 @@ class PurchaseController {
       const { search, status, supplier_id, page } = req.query;
       const result = await purchaseService.getAll({
         search, status: status || null, supplierId: supplier_id || null,
+        storeId: req.storeId,
         page: parseInt(page) || 1, limit: 20,
       });
       const suppliers = await supplierService.getAllActive();
@@ -23,7 +24,7 @@ class PurchaseController {
   async createForm(req, res, next) {
     try {
       const suppliers = await supplierService.getAllActive();
-      const productsResult = await productService.getAll({ isActive: true, limit: 1000 });
+      const productsResult = await productService.getAll({ isActive: true, storeId: req.storeId, limit: 1000 });
       res.render('purchases/form', {
         title: 'Buat Pembelian', suppliers, products: productsResult.data,
       });
@@ -49,9 +50,9 @@ class PurchaseController {
         discount: req.body.discount,
         notes: req.body.notes,
         items,
-      }, req.session.user.id);
+      }, req.session.user.id, req.storeId);
 
-      req.session.success_msg = 'Pembelian berhasil dibuat.';
+      req.session.success_msg = 'Pembelian berhasil disimpan dan stok telah diperbarui.';
       return res.redirect('/purchases');
     } catch (err) {
       req.session.error_msg = err.message;
@@ -101,6 +102,7 @@ class PurchaseController {
       const { search, status, supplier_id, page, limit } = req.query;
       const result = await purchaseService.getAll({
         search, status: status || null, supplierId: supplier_id || null,
+        storeId: req.storeId,
         page: parseInt(page) || 1, limit: parseInt(limit) || 20,
       });
       res.json({ success: true, data: result });

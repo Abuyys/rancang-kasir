@@ -1,15 +1,15 @@
 <div class="page-header">
   <div>
-    <h1>📦 Produk</h1>
+    <h1><%- icon('box') %> Produk</h1>
     <p class="text-muted" style="margin: 0.25rem 0 0 0; font-size: 0.875rem;">Kelola katalog produk, cetak label barcode, dan generate barcode internal</p>
   </div>
   <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
     <% if (currentUser.role === 'admin') { %>
       <button type="button" class="btn btn-secondary" id="btnBulkGenerateBarcode" title="Generate barcode internal EAN-13 untuk semua produk yang belum punya barcode">
-        ⚡ Generate Barcode Massal
+        <%- icon('barcode') %> Generate Barcode Massal
       </button>
       <button type="button" class="btn btn-secondary" id="btnPrintSelectedLabels" title="Cetak label barcode untuk produk yang dicentang">
-        🖨️ Cetak Label Terpilih (<span id="selectedCountBadge">0</span>)
+        <%- icon('print') %> Cetak Label Terpilih (<span id="selectedCountBadge">0</span>)
       </button>
       <a href="/products/create" class="btn btn-primary">+ Tambah Produk</a>
     <% } %>
@@ -86,6 +86,9 @@
             <td><code><%= prod.sku %></code></td>
             <td>
               <a href="/products/<%= prod.id %>"><strong><%= prod.name %></strong></a>
+              <% if (typeof isAllStores !== 'undefined' && isAllStores && prod.store_name) { %>
+                <span class="branch-badge" style="margin-left:0.3rem"><%= prod.store_name %></span>
+              <% } %>
               <% if (prod.barcode) { %>
                 <div style="margin-top: 3px; display: flex; align-items: center; gap: 0.35rem; font-size: 0.775rem;">
                   <span class="badge" style="background:#e0e7ff; color:#3730a3; font-family: monospace; font-size: 0.725rem;">
@@ -103,8 +106,8 @@
                     Belum ada barcode
                   </span>
                   <% if (currentUser.role === 'admin') { %>
-                    <button type="button" class="btn btn-sm btn-link" style="padding:0;font-size:0.75rem;color:#2563eb;text-decoration:underline;border:none;background:none;cursor:pointer" onclick="generateSingleBarcode(<%= prod.id %>, '<%= prod.name.replace(/'/g, "\\'") %>')">
-                      ⚡ Generate
+                    <button type="button" class="btn btn-sm btn-link" style="padding:0;font-size:0.75rem;color:var(--primary-text);text-decoration:underline;border:none;background:none;cursor:pointer" onclick="generateSingleBarcode(<%= prod.id %>, '<%= prod.name.replace(/'/g, "\\'") %>')">
+                      <%- icon('barcode') %> Generate
                     </button>
                   <% } %>
                 </div>
@@ -114,7 +117,7 @@
             <td style="text-align:right">Rp <%= new Intl.NumberFormat('id-ID').format(prod.selling_price) %></td>
             <td style="text-align:right">
               <% if (prod.stock <= prod.min_stock && prod.is_active) { %>
-                <span style="color:#dc2626;font-weight:bold"><%= prod.stock %></span> ⚠️
+                <span style="color:#dc2626;font-weight:bold"><%= prod.stock %></span> <%- icon('alert') %>
               <% } else { %>
                 <%= prod.stock %>
               <% } %>
@@ -124,7 +127,7 @@
               <div style="display:flex; gap:0.25rem; align-items:center; flex-wrap:wrap">
                 <a href="/products/<%= prod.id %>" class="btn btn-sm btn-secondary" title="Detail">Detail</a>
                 <% if (prod.barcode) { %>
-                  <a href="/labels/print?ids=<%= prod.id %>" class="btn btn-sm btn-secondary" title="Cetak Label" target="_blank">🖨️</a>
+                  <a href="/labels/print?ids=<%= prod.id %>" class="btn btn-sm btn-secondary" title="Cetak Label" aria-label="Cetak Label" target="_blank"><%- icon('print') %></a>
                 <% } %>
                 <% if (currentUser.role === 'admin') { %>
                   <a href="/products/<%= prod.id %>/edit" class="btn btn-sm btn-secondary" title="Edit">Edit</a>
@@ -235,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
         alert(`Terjadi kesalahan: ${err.message}`);
       } finally {
         btnBulkGen.disabled = false;
-        btnBulkGen.textContent = '⚡ Generate Barcode Massal';
+        btnBulkGen.innerHTML = icon('barcode') + ' Generate Barcode Massal';
       }
     });
   }

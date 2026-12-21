@@ -4,11 +4,13 @@ class UserController {
   // GET /users - List
   async index(req, res, next) {
     try {
-      const { search, role, status, page } = req.query;
+      const { search, role, status, store_id, page } = req.query;
+      const storeId = store_id ? parseInt(store_id, 10) : null;
       const result = await userService.getAll({
         search: search || '',
         role: role || null,
         status: status !== undefined ? status : null,
+        storeId: storeId || null,
         page: parseInt(page) || 1,
         limit: 20,
       });
@@ -17,7 +19,7 @@ class UserController {
         title: 'Manajemen Pengguna',
         users: result.data,
         pagination: { page: result.page, totalPages: result.totalPages, total: result.total },
-        filters: { search, role, status },
+        filters: { search, role, status, store_id: storeId || '' },
       });
     } catch (err) { next(err); }
   }
@@ -38,6 +40,7 @@ class UserController {
         username: req.body.username,
         password: req.body.password,
         role: req.body.role,
+        store_id: req.body.store_id,
         is_active: req.body.is_active !== undefined ? req.body.is_active : 1,
       }, req.session.user.id, req.ip);
 
@@ -66,6 +69,7 @@ class UserController {
       await userService.update(req.params.id, {
         name: req.body.name,
         role: req.body.role,
+        store_id: req.body.store_id,
         is_active: req.body.is_active,
       }, req.session.user.id, req.ip);
 
@@ -116,9 +120,10 @@ class UserController {
 
   async apiList(req, res) {
     try {
-      const { search, role, status, page, limit } = req.query;
+      const { search, role, status, store_id, page, limit } = req.query;
       const result = await userService.getAll({
         search: search || '', role: role || null, status: status !== undefined ? status : null,
+        storeId: store_id ? parseInt(store_id, 10) : null,
         page: parseInt(page) || 1, limit: parseInt(limit) || 20,
       });
       res.json({ success: true, data: result });

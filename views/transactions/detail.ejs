@@ -5,11 +5,11 @@
   </div>
   <div style="display:flex;gap:0.5rem;align-items:center">
     <button onclick="window.open('/transactions/<%= sale.id %>/receipt', '_blank', 'width=400,height=600')" class="btn btn-primary">
-      🖨️ Cetak Ulang Struk
+      <%- icon('print') %> Cetak Ulang Struk
     </button>
     <% if (sale.status !== 'cancelled') { %>
       <a href="/returns/new?sale_id=<%= sale.id %>" class="btn btn-warning">
-        ↩️ Ajukan Retur
+        <%- icon('return') %> Ajukan Retur
       </a>
     <% } %>
   </div>
@@ -17,7 +17,7 @@
 
 <% if (sale.status === 'cancelled') { %>
 <div class="alert alert-danger" style="margin-bottom:1.5rem;padding:1rem;border-radius:8px;background:#fee2e2;border:1px solid #ef4444;color:#991b1b">
-  <h4 style="margin-bottom:0.25rem">⚠️ Transaksi Telah Dibatalkan</h4>
+  <h4 style="margin-bottom:0.25rem"><%- icon('alert') %> Transaksi Telah Dibatalkan</h4>
   <p style="margin:0;font-size:0.9rem">
     Dibatalkan oleh <strong><%= sale.cancelled_by_name || 'Admin' %></strong> pada <%= new Date(sale.cancelled_at).toLocaleString('id-ID') %><br>
     <strong>Alasan:</strong> <%= sale.cancel_reason || '-' %>
@@ -80,7 +80,7 @@
           </tr>
           <tr style="border-top:2px solid #e2e8f0;font-size:1.15rem;font-weight:700">
             <th style="padding:0.75rem 0">TOTAL</th>
-            <td style="text-align:right;padding:0.75rem 0;color:#2563eb">Rp <%= new Intl.NumberFormat('id-ID').format(sale.total) %></td>
+            <td style="text-align:right;padding:0.75rem 0;color:var(--primary-text)">Rp <%= new Intl.NumberFormat('id-ID').format(sale.total) %></td>
           </tr>
           <tr>
             <th style="padding:0.5rem 0">Metode Bayar</th>
@@ -191,7 +191,7 @@
 <% if (isAdmin && sale.status === 'completed' && (!sale.returns || sale.returns.length === 0)) { %>
 <div class="card" style="border:1px solid #fca5a5;background:#fff1f2">
   <div class="card-header" style="background:#fee2e2;border-bottom:1px solid #fecaca">
-    <h2 style="color:#991b1b">⚠️ Batalkan Transaksi (Void)</h2>
+    <h2 style="color:#991b1b"><%- icon('alert') %> Batalkan Transaksi (Void)</h2>
   </div>
   <div class="card-body">
     <p style="font-size:0.9rem;color:#7f1d1d">

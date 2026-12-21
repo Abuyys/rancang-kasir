@@ -7,21 +7,21 @@ class BarcodeService {
   /**
    * Search active product by barcode for POS
    */
-  async searchByBarcodeForPos(barcode) {
+  async searchByBarcodeForPos(barcode, storeId = null) {
     if (!barcode || typeof barcode !== 'string') {
       throw Object.assign(new Error('Barcode tidak boleh kosong.'), { statusCode: 400 });
     }
 
     const cleaned = barcode.trim();
-    const product = await barcodeRepo.findActiveByBarcode(cleaned);
+    const product = await barcodeRepo.findActiveByBarcode(cleaned, storeId);
 
     if (!product) {
       // Check if product exists but inactive
-      const anyStatus = await barcodeRepo.findByBarcode(cleaned);
+      const anyStatus = await barcodeRepo.findByBarcode(cleaned, null, storeId);
       if (anyStatus && !anyStatus.is_active) {
         throw Object.assign(new Error(`Produk "${anyStatus.name}" sedang nonaktif dan tidak dapat dijual.`), { statusCode: 404 });
       }
-      throw Object.assign(new Error(`Produk dengan barcode "${cleaned}" tidak ditemukan.`), { statusCode: 404 });
+      throw Object.assign(new Error(`Produk dengan barcode "${cleaned}" tidak ditemukan di toko ini.`), { statusCode: 404 });
     }
 
     return product;
@@ -30,14 +30,14 @@ class BarcodeService {
   /**
    * Preview next internal EAN-13 barcode for a new product
    */
-  async previewNextInternalBarcode() {
+  async previewNextInternalBarcode(storeId = null) {
     let nextId = await barcodeRepo.getNextProductId();
     let barcode = eanHelper.generateInternalEan13(nextId);
-    let existing = await barcodeRepo.findByBarcode(barcode);
+    let existing = await barcodeRepo.findByBarcode(barcode, null, storeId);
     while (existing) {
       nextId++;
       barcode = eanHelper.generateInternalEan13(nextId);
-      existing = await barcodeRepo.findByBarcode(barcode);
+      existing = await barcodeRepo.findByBarcode(barcode, null, storeId);
     }
     return {
       suggestedId: nextId,
@@ -59,11 +59,11 @@ class BarcodeService {
     // Generate EAN-13 internal barcode: 200 + 9-digit padded ID + check digit
     const generatedBarcode = eanHelper.generateInternalEan13(product.id);
 
-    // Verify uniqueness
-    const existing = await barcodeRepo.findByBarcode(generatedBarcode, product.id);
+    // Verify uniqueness within the product's store
+    const existing = await barcodeRepo.findByBarcode(generatedBarcode, product.id, product.store_id);
     if (existing) {
       throw Object.assign(
-        new Error(`Barcode internal ${generatedBarcode} sudah digunakan oleh produk "${existing.name}".`),
+        new Error(`Barcode internal ${generatedBarcode} sudah digunakan oleh produk "${existing.name}" di toko ini.`),
         { statusCode: 409 }
       );
     }
@@ -85,7 +85,8 @@ class BarcodeService {
       'product',
       String(product.id),
       `Generate barcode internal EAN-13: ${generatedBarcode} untuk produk "${product.name}"${oldBarcode ? ` (sebelumnya: ${oldBarcode})` : ''}`,
-      ipAddress
+      ipAddress,
+      product.store_id
     );
 
     return {
@@ -100,15 +101,15 @@ class BarcodeService {
   /**
    * Generate internal barcode in bulk for all products without barcode
    */
-  async generateBulkBarcodes(userId = null, ipAddress = null) {
-    const productsWithoutBarcode = await barcodeRepo.findProductsWithoutBarcode();
+  async generateBulkBarcodes(userId = null, ipAddress = null, storeId = null) {
+    const productsWithoutBarcode = await barcodeRepo.findProductsWithoutBarcode(storeId);
     const results = [];
     const errors = [];
 
     for (const prod of productsWithoutBarcode) {
       try {
         const barcode = eanHelper.generateInternalEan13(prod.id);
-        const existing = await barcodeRepo.findByBarcode(barcode, prod.id);
+        const existing = await barcodeRepo.findByBarcode(barcode, prod.id, prod.store_id);
 
         if (existing) {
           errors.push({ id: prod.id, name: prod.name, reason: 'Collision with existing barcode' });
@@ -135,7 +136,8 @@ class BarcodeService {
         'product',
         null,
         `Generate massal barcode internal untuk ${results.length} produk.`,
-        ipAddress
+        ipAddress,
+        storeId
       );
     }
 
@@ -171,11 +173,11 @@ class BarcodeService {
       );
     }
 
-    // Check uniqueness
-    const existing = await barcodeRepo.findByBarcode(cleaned, product.id);
+    // Check uniqueness within the product's store
+    const existing = await barcodeRepo.findByBarcode(cleaned, product.id, product.store_id);
     if (existing) {
       throw Object.assign(
-        new Error(`Barcode "${cleaned}" sudah digunakan oleh produk "${existing.name}".`),
+        new Error(`Barcode "${cleaned}" sudah digunakan oleh produk "${existing.name}" di toko ini.`),
         { statusCode: 409 }
       );
     }
@@ -197,7 +199,8 @@ class BarcodeService {
       'product',
       String(product.id),
       `Ubah barcode produk "${product.name}" dari "${oldBarcode || '-'}" menjadi "${cleaned}" (tipe: ${validation.type.toUpperCase()})`,
-      ipAddress
+      ipAddress,
+      product.store_id
     );
 
     return {
@@ -275,18 +278,18 @@ class BarcodeService {
   /**
    * Get all active products with barcodes for label printing
    */
-  async getAllProductsWithBarcode() {
-    return await barcodeRepo.findAllWithBarcode();
+  async getAllProductsWithBarcode(storeId = null) {
+    return await barcodeRepo.findAllWithBarcode(storeId);
   }
 
   /**
    * Get products for label printing
    */
-  async getProductsForLabelPrint(productIds) {
+  async getProductsForLabelPrint(productIds, storeId = null) {
     if (!productIds || productIds.length === 0) {
-      return await barcodeRepo.findAllWithBarcode();
+      return await barcodeRepo.findAllWithBarcode(storeId);
     }
-    const products = await barcodeRepo.findByIds(productIds);
+    const products = await barcodeRepo.findByIds(productIds, storeId);
     return products;
   }
 }

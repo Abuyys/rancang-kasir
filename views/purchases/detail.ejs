@@ -1,5 +1,5 @@
 <div class="page-header">
-  <h1>🛍️ <%= purchase.purchase_number %></h1>
+  <h1><%- icon('bag') %> <%= purchase.purchase_number %></h1>
   <a href="/purchases" class="btn btn-secondary">← Kembali</a>
 </div>
 
@@ -36,10 +36,10 @@
       <% if (purchase.status === 'draft') { %>
       <div style="margin-top:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
         <form action="/purchases/<%= purchase.id %>/receive" method="POST">
-          <button type="submit" class="btn btn-success" onclick="return confirm('Terima barang dan update stok?')">✅ Terima Barang</button>
+          <button type="submit" class="btn btn-success" onclick="return confirm('Terima barang dan update stok?')"><%- icon('confirm') %> Terima Barang</button>
         </form>
         <form action="/purchases/<%= purchase.id %>/cancel" method="POST">
-          <button type="submit" class="btn btn-danger" onclick="return confirm('Batalkan pembelian ini?')">❌ Batalkan</button>
+          <button type="submit" class="btn btn-danger" onclick="return confirm('Batalkan pembelian ini?')"><%- icon('error') %> Batalkan</button>
         </form>
       </div>
       <% } %>

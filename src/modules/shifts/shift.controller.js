@@ -5,8 +5,8 @@ class ShiftController {
     try {
       const { status, page } = req.query;
       const userId = req.session.user.role === 'admin' ? null : req.session.user.id;
-      const result = await shiftService.getAll({ userId, status: status || null, page: parseInt(page) || 1, limit: 20 });
-      const openShift = await shiftService.getOpenShift(req.session.user.id);
+      const result = await shiftService.getAll({ userId, storeId: req.storeId, status: status || null, page: parseInt(page) || 1, limit: 20 });
+      const openShift = await shiftService.getOpenShift(req.session.user.id, req.storeId);
       res.render('shifts/index', {
         title: 'Shift Kasir', shifts: result.data, openShift,
         pagination: { page: result.page, totalPages: result.totalPages, total: result.total },
@@ -18,14 +18,18 @@ class ShiftController {
   async openForm(req, res, next) {
     try {
       const openShift = await shiftService.getOpenShift(req.session.user.id);
-      if (openShift) { req.session.error_msg = 'Anda sudah memiliki shift terbuka.'; return res.redirect('/shifts'); }
+      if (openShift) {
+        const label = openShift.store_name ? ` di ${openShift.store_name}` : '';
+        req.session.error_msg = `Anda sudah memiliki shift terbuka${label}.`;
+        return res.redirect('/shifts');
+      }
       res.render('shifts/open', { title: 'Buka Shift' });
     } catch (err) { next(err); }
   }
 
   async openShift(req, res, next) {
     try {
-      await shiftService.openShift(req.session.user.id, req.body.opening_cash);
+      await shiftService.openShift(req.session.user.id, req.body.opening_cash, req.storeId);
       req.session.success_msg = 'Shift berhasil dibuka!';
       return res.redirect('/shifts');
     } catch (err) {
@@ -58,7 +62,7 @@ class ShiftController {
   // API
   async apiOpen(req, res) {
     try {
-      const shift = await shiftService.openShift(req.session.user.id, req.body.opening_cash);
+      const shift = await shiftService.openShift(req.session.user.id, req.body.opening_cash, req.storeId);
       res.status(201).json({ success: true, message: 'Shift dibuka.', data: shift });
     } catch (err) { res.status(err.statusCode || 500).json({ success: false, message: err.message }); }
   }
@@ -71,7 +75,7 @@ class ShiftController {
   }
 
   async apiGetOpen(req, res) {
-    const shift = await shiftService.getOpenShift(req.session.user.id);
+    const shift = await shiftService.getOpenShift(req.session.user.id, req.storeId);
     res.json({ success: true, data: shift });
   }
 }

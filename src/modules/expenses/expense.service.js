@@ -12,21 +12,26 @@ class ExpenseService {
     return expense;
   }
 
-  async getCategories() {
-    return await expenseRepository.getCategories();
+  async getCategories(storeId = null) {
+    return await expenseRepository.getCategories(storeId);
   }
 
   async getSummary(options) {
     return await expenseRepository.getSummary(options);
   }
 
-  async create({ user_id, category, amount, description, expense_date }, ipAddress = null) {
+  async create({ store_id, user_id, category, amount, description, expense_date }, ipAddress = null) {
+    const resolvedStoreId = parseInt(store_id, 10);
+    if (!resolvedStoreId) {
+      throw Object.assign(new Error('Pilih toko spesifik terlebih dahulu sebelum mencatat pengeluaran.'), { statusCode: 422 });
+    }
     const parsedAmount = parseFloat(amount);
     if (isNaN(parsedAmount) || parsedAmount <= 0) {
       throw Object.assign(new Error('Nominal pengeluaran harus lebih dari 0.'), { statusCode: 422 });
     }
 
     const id = await expenseRepository.create({
+      store_id: resolvedStoreId,
       user_id,
       category: category.trim(),
       amount: parsedAmount,
@@ -40,14 +45,15 @@ class ExpenseService {
       'expense',
       id,
       `Catat pengeluaran ${category}: Rp ${new Intl.NumberFormat('id-ID').format(parsedAmount)}`,
-      ipAddress
+      ipAddress,
+      resolvedStoreId
     );
 
     return await expenseRepository.findById(id);
   }
 
   async update(id, { category, amount, description, expense_date }, userId = null, ipAddress = null) {
-    await this.getById(id);
+    const expense = await this.getById(id);
 
     const parsedAmount = parseFloat(amount);
     if (isNaN(parsedAmount) || parsedAmount <= 0) {
@@ -67,7 +73,8 @@ class ExpenseService {
       'expense',
       id,
       `Ubah pengeluaran ID ${id}: ${category} (Rp ${new Intl.NumberFormat('id-ID').format(parsedAmount)})`,
-      ipAddress
+      ipAddress,
+      expense.store_id
     );
 
     return await expenseRepository.findById(id);
@@ -83,7 +90,8 @@ class ExpenseService {
       'expense',
       id,
       `Hapus pengeluaran ${expense.category}: Rp ${new Intl.NumberFormat('id-ID').format(expense.amount)}`,
-      ipAddress
+      ipAddress,
+      expense.store_id
     );
 
     return expense;

@@ -33,6 +33,7 @@ class SettingController {
         entityType: entity_type || null,
         startDate: start_date || null,
         endDate: end_date || null,
+        storeId: req.storeId,
         page: parseInt(page) || 1,
         limit: 25,
       });
@@ -74,6 +75,7 @@ class SettingController {
         entityType: entity_type || null,
         startDate: start_date || null,
         endDate: end_date || null,
+        storeId: req.storeId,
         page: parseInt(page) || 1,
         limit: parseInt(limit) || 25,
       });

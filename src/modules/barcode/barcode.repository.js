@@ -18,26 +18,34 @@ class BarcodeRepository {
   /**
    * Find active product by barcode for POS scanning
    */
-  async findActiveByBarcode(barcode) {
+  async findActiveByBarcode(barcode, storeId = null) {
     const cleaned = String(barcode || '').trim();
-    const [rows] = await pool.execute(
-      `SELECT p.*, c.name as category_name
+    let sql = `SELECT p.*, c.name as category_name, s.name as store_name
        FROM products p
        LEFT JOIN categories c ON c.id = p.category_id
-       WHERE p.barcode = ? AND p.is_active = 1`,
-      [cleaned]
-    );
+       LEFT JOIN stores s ON s.id = p.store_id
+       WHERE p.barcode = ? AND p.is_active = 1`;
+    const params = [cleaned];
+    if (storeId) {
+      sql += ' AND p.store_id = ?';
+      params.push(storeId);
+    }
+    const [rows] = await pool.execute(sql, params);
     return rows.length > 0 ? rows[0] : null;
   }
 
   /**
    * Check if barcode is used by another product
    */
-  async findByBarcode(barcode, excludeId = null) {
+  async findByBarcode(barcode, excludeId = null, storeId = null) {
     const cleaned = String(barcode || '').trim();
-    let sql = 'SELECT id, sku, name, barcode, is_active FROM products WHERE barcode = ?';
+    let sql = 'SELECT id, store_id, sku, name, barcode, is_active FROM products WHERE barcode = ?';
     const params = [cleaned];
 
+    if (storeId) {
+      sql += ' AND store_id = ?';
+      params.push(storeId);
+    }
     if (excludeId) {
       sql += ' AND id != ?';
       params.push(excludeId);
@@ -50,20 +58,24 @@ class BarcodeRepository {
   /**
    * Find all products without a barcode
    */
-  async findProductsWithoutBarcode() {
-    const [rows] = await pool.execute(
-      `SELECT id, sku, name, selling_price, cost_price, stock
+  async findProductsWithoutBarcode(storeId = null) {
+    let sql = `SELECT id, store_id, sku, name, selling_price, cost_price, stock
        FROM products
-       WHERE barcode IS NULL OR TRIM(barcode) = ''
-       ORDER BY id ASC`
-    );
+       WHERE (barcode IS NULL OR TRIM(barcode) = '')`;
+    const params = [];
+    if (storeId) {
+      sql += ' AND store_id = ?';
+      params.push(storeId);
+    }
+    sql += ' ORDER BY id ASC';
+    const [rows] = await pool.execute(sql, params);
     return rows;
   }
 
   /**
    * Find products by an array of IDs for label printing
    */
-  async findByIds(ids) {
+  async findByIds(ids, storeId = null) {
     if (!Array.isArray(ids) || ids.length === 0) return [];
     
     // Sanitize integers
@@ -71,14 +83,18 @@ class BarcodeRepository {
     if (cleanIds.length === 0) return [];
 
     const placeholders = cleanIds.map(() => '?').join(',');
-    const [rows] = await pool.execute(
-      `SELECT p.*, c.name as category_name
+    let sql = `SELECT p.*, c.name as category_name, s.name as store_name
        FROM products p
        LEFT JOIN categories c ON c.id = p.category_id
-       WHERE p.id IN (${placeholders})
-       ORDER BY p.name ASC`,
-      cleanIds
-    );
+       LEFT JOIN stores s ON s.id = p.store_id
+       WHERE p.id IN (${placeholders})`;
+    const params = [...cleanIds];
+    if (storeId) {
+      sql += ' AND p.store_id = ?';
+      params.push(storeId);
+    }
+    sql += ' ORDER BY p.name ASC';
+    const [rows] = await pool.execute(sql, params);
     return rows;
   }
 
@@ -101,28 +117,38 @@ class BarcodeRepository {
   /**
    * Find all active products that have a valid barcode
    */
-  async findAllWithBarcode() {
-    const [rows] = await pool.execute(
-      `SELECT p.*, c.name as category_name
+  async findAllWithBarcode(storeId = null) {
+    let sql = `SELECT p.*, c.name as category_name, s.name as store_name
        FROM products p
        LEFT JOIN categories c ON c.id = p.category_id
-       WHERE p.barcode IS NOT NULL AND TRIM(p.barcode) != '' AND p.is_active = 1
-       ORDER BY p.name ASC`
-    );
+       LEFT JOIN stores s ON s.id = p.store_id
+       WHERE p.barcode IS NOT NULL AND TRIM(p.barcode) != '' AND p.is_active = 1`;
+    const params = [];
+    if (storeId) {
+      sql += ' AND p.store_id = ?';
+      params.push(storeId);
+    }
+    sql += ' ORDER BY p.name ASC';
+    const [rows] = await pool.execute(sql, params);
     return rows;
   }
 
   /**
    * Find all active products for label picker modal
    */
-  async findAllForPicker() {
-    const [rows] = await pool.execute(
-      `SELECT p.id, p.sku, p.name, p.barcode, p.barcode_type, p.selling_price, p.stock, p.is_active, p.category_id, c.name as category_name
+  async findAllForPicker(storeId = null) {
+    let sql = `SELECT p.id, p.store_id, p.sku, p.name, p.barcode, p.barcode_type, p.selling_price, p.stock, p.is_active, p.category_id, c.name as category_name, s.name as store_name
        FROM products p
        LEFT JOIN categories c ON c.id = p.category_id
-       WHERE p.is_active = 1
-       ORDER BY p.name ASC`
-    );
+       LEFT JOIN stores s ON s.id = p.store_id
+       WHERE p.is_active = 1`;
+    const params = [];
+    if (storeId) {
+      sql += ' AND p.store_id = ?';
+      params.push(storeId);
+    }
+    sql += ' ORDER BY p.name ASC';
+    const [rows] = await pool.execute(sql, params);
     return rows;
   }
 

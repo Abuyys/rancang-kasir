@@ -10,13 +10,15 @@ class ExpenseController {
           category: category || null,
           startDate: start_date || null,
           endDate: end_date || null,
+          storeId: req.storeId,
           page: parseInt(page) || 1,
           limit: 20,
         }),
-        expenseService.getCategories(),
+        expenseService.getCategories(req.storeId),
         expenseService.getSummary({
           startDate: start_date || null,
           endDate: end_date || null,
+          storeId: req.storeId,
         }),
       ]);
 
@@ -35,7 +37,7 @@ class ExpenseController {
   // GET /expenses/new - Web Create Form
   async createForm(req, res, next) {
     try {
-      const categories = await expenseService.getCategories();
+      const categories = await expenseService.getCategories(req.storeId);
       res.render('expenses/form', {
         title: 'Tambah Pengeluaran',
         expense: null,
@@ -48,6 +50,7 @@ class ExpenseController {
   async create(req, res, next) {
     try {
       await expenseService.create({
+        store_id: req.storeId,
         user_id: req.session.user.id,
         category: req.body.category,
         amount: req.body.amount,
@@ -67,7 +70,7 @@ class ExpenseController {
   async editForm(req, res, next) {
     try {
       const expense = await expenseService.getById(req.params.id);
-      const categories = await expenseService.getCategories();
+      const categories = await expenseService.getCategories(expense.store_id);
       res.render('expenses/form', {
         title: 'Ubah Pengeluaran',
         expense,
@@ -115,6 +118,7 @@ class ExpenseController {
         category: category || null,
         startDate: start_date || null,
         endDate: end_date || null,
+        storeId: req.storeId,
         page: parseInt(page) || 1,
         limit: parseInt(limit) || 20,
       });
@@ -127,6 +131,7 @@ class ExpenseController {
   async apiCreate(req, res) {
     try {
       const expense = await expenseService.create({
+        store_id: req.storeId,
         user_id: req.session.user.id,
         category: req.body.category,
         amount: req.body.amount,

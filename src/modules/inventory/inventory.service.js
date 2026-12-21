@@ -10,7 +10,11 @@ class InventoryService {
     return await inventoryRepository.getMovements(options);
   }
 
-  async createAdjustment({ product_id, type, quantity, reason, user_id }) {
+  async createAdjustment({ store_id, product_id, type, quantity, reason, user_id }) {
+    const resolvedStoreId = parseInt(store_id, 10);
+    if (!resolvedStoreId) {
+      throw Object.assign(new Error('Pilih toko spesifik terlebih dahulu sebelum menyesuaikan stok.'), { statusCode: 422 });
+    }
     if (!reason || reason.trim() === '') {
       throw Object.assign(new Error('Alasan penyesuaian stok wajib diisi.'), { statusCode: 422 });
     }
@@ -24,8 +28,8 @@ class InventoryService {
     try {
       await conn.beginTransaction();
 
-      const product = await inventoryRepository.getProductForUpdate(conn, product_id);
-      if (!product) throw Object.assign(new Error('Produk tidak ditemukan.'), { statusCode: 404 });
+      const product = await inventoryRepository.getProductForUpdate(conn, product_id, resolvedStoreId);
+      if (!product) throw Object.assign(new Error('Produk tidak ditemukan di toko ini.'), { statusCode: 404 });
 
       const stockBefore = parseFloat(product.stock);
       let quantityChange, movementType;
@@ -49,6 +53,7 @@ class InventoryService {
 
       await inventoryRepository.updateStock(conn, product_id, stockAfter);
       await inventoryRepository.createMovement(conn, {
+        store_id: product.store_id,
         product_id, user_id, movement_type: movementType,
         quantity_change: quantityChange, stock_before: stockBefore, stock_after: stockAfter,
         reference_type: 'adjustment', note: reason,

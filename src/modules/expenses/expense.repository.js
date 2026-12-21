@@ -1,10 +1,14 @@
 const pool = require('../../config/database');
 
 class ExpenseRepository {
-  async findAll({ category = null, startDate = null, endDate = null, page = 1, limit = 20 } = {}) {
+  async findAll({ category = null, startDate = null, endDate = null, storeId = null, page = 1, limit = 20 } = {}) {
     let where = 'WHERE 1=1';
     const params = [];
 
+    if (storeId) {
+      where += ' AND e.store_id = ?';
+      params.push(storeId);
+    }
     if (category) {
       where += ' AND e.category = ?';
       params.push(category);
@@ -27,9 +31,10 @@ class ExpenseRepository {
     const offset = (page - 1) * limit;
 
     const [rows] = await pool.query(
-      `SELECT e.*, u.name as user_name
+      `SELECT e.*, u.name as user_name, st.name as store_name
        FROM expenses e
        LEFT JOIN users u ON u.id = e.user_id
+       LEFT JOIN stores st ON st.id = e.store_id
        ${where}
        ORDER BY e.expense_date DESC, e.id DESC
        LIMIT ? OFFSET ?`,
@@ -41,9 +46,10 @@ class ExpenseRepository {
 
   async findById(id) {
     const [rows] = await pool.execute(
-      `SELECT e.*, u.name as user_name
+      `SELECT e.*, u.name as user_name, st.name as store_name
        FROM expenses e
        LEFT JOIN users u ON u.id = e.user_id
+       LEFT JOIN stores st ON st.id = e.store_id
        WHERE e.id = ?`,
       [id]
     );
@@ -52,9 +58,9 @@ class ExpenseRepository {
 
   async create(data) {
     const [result] = await pool.execute(
-      `INSERT INTO expenses (user_id, category, amount, description, expense_date, created_at)
-       VALUES (?, ?, ?, ?, ?, NOW())`,
-      [data.user_id, data.category, data.amount, data.description || null, data.expense_date]
+      `INSERT INTO expenses (store_id, user_id, category, amount, description, expense_date, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, NOW())`,
+      [data.store_id, data.user_id, data.category, data.amount, data.description || null, data.expense_date]
     );
     return result.insertId;
   }
@@ -72,16 +78,21 @@ class ExpenseRepository {
     await pool.execute('DELETE FROM expenses WHERE id = ?', [id]);
   }
 
-  async getCategories() {
-    const [rows] = await pool.execute(
-      'SELECT DISTINCT category FROM expenses ORDER BY category ASC'
-    );
+  async getCategories(storeId = null) {
+    const sql = storeId
+      ? 'SELECT DISTINCT category FROM expenses WHERE store_id = ? ORDER BY category ASC'
+      : 'SELECT DISTINCT category FROM expenses ORDER BY category ASC';
+    const [rows] = await pool.execute(sql, storeId ? [storeId] : []);
     return rows.map(r => r.category);
   }
 
-  async getSummary({ startDate = null, endDate = null } = {}) {
+  async getSummary({ startDate = null, endDate = null, storeId = null } = {}) {
     let where = 'WHERE 1=1';
     const params = [];
+    if (storeId) {
+      where += ' AND store_id = ?';
+      params.push(storeId);
+    }
     if (startDate) {
       where += ' AND DATE(expense_date) >= ?';
       params.push(startDate);
@@ -91,9 +102,10 @@ class ExpenseRepository {
       params.push(endDate);
     }
 
-    const [todayRows] = await pool.execute(
-      'SELECT COALESCE(SUM(amount), 0) as today_total, COUNT(*) as today_count FROM expenses WHERE DATE(expense_date) = CURDATE()'
-    );
+    const todaySql = storeId
+      ? 'SELECT COALESCE(SUM(amount), 0) as today_total, COUNT(*) as today_count FROM expenses WHERE DATE(expense_date) = CURDATE() AND store_id = ?'
+      : 'SELECT COALESCE(SUM(amount), 0) as today_total, COUNT(*) as today_count FROM expenses WHERE DATE(expense_date) = CURDATE()';
+    const [todayRows] = await pool.execute(todaySql, storeId ? [storeId] : []);
 
     const [topCategoryRows] = await pool.query(
       `SELECT category, SUM(amount) as total, COUNT(*) as count

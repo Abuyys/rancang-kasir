@@ -11,6 +11,8 @@ const env = require('./config/env');
 const pool = require('./config/database');
 const { errorHandler, notFoundHandler } = require('./middlewares/error.middleware');
 const routes = require('./routes');
+const { icon } = require('../public/js/icons');
+const { attachStoreContext } = require('./middlewares/store.middleware');
 
 const app = express();
 
@@ -102,6 +104,7 @@ app.use((req, res, next) => {
   res.locals.currentUser = req.session?.user || null;
   res.locals.success_msg = req.session?.success_msg || null;
   res.locals.error_msg = req.session?.error_msg || null;
+  res.locals.icon = icon;
   if (req.session) {
     // Clear flash messages after reading
     delete req.session.success_msg;
@@ -109,6 +112,9 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+// Store context (cashier locked to assigned store; admin switches active store)
+app.use(attachStoreContext);
 
 // =========================
 // Routes

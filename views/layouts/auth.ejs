@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <title><%= typeof title !== 'undefined' ? title + ' | ' : '' %>BarikLana</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png?v=3">
   <script>
     (function() {
       try {
@@ -17,9 +18,13 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/style.css?v=1.0.6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/css/style.css?v=3.1.0">
 </head>
 <body class="auth-body">
+  <script src="/js/icons.js?v=1.0.1"></script>
   <%- body %>
   <script src="/js/main.js"></script>
 </body>

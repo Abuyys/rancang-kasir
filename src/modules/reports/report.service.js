@@ -16,17 +16,17 @@ class ReportService {
     return { startDate: start, endDate: end };
   }
 
-  async getReportData({ startDate, endDate }) {
+  async getReportData({ startDate, endDate, storeId = null }) {
     const dates = this.getDateRangeDefaults(startDate, endDate);
 
     const [summary, cashiers, products, purchases, returns, expensesByCategory, recentExpenses] = await Promise.all([
-      reportRepository.getPeriodSummary(dates.startDate, dates.endDate),
-      reportRepository.getSalesByCashier(dates.startDate, dates.endDate),
-      reportRepository.getProductPerformance(dates.startDate, dates.endDate, 20),
-      reportRepository.getPurchasesSummary(dates.startDate, dates.endDate, 20),
-      reportRepository.getReturnsSummary(dates.startDate, dates.endDate, 20),
-      reportRepository.getExpensesByCategory(dates.startDate, dates.endDate),
-      reportRepository.getRecentExpenses(dates.startDate, dates.endDate, 20),
+      reportRepository.getPeriodSummary(dates.startDate, dates.endDate, storeId),
+      reportRepository.getSalesByCashier(dates.startDate, dates.endDate, storeId),
+      reportRepository.getProductPerformance(dates.startDate, dates.endDate, 20, storeId),
+      reportRepository.getPurchasesSummary(dates.startDate, dates.endDate, 20, storeId),
+      reportRepository.getReturnsSummary(dates.startDate, dates.endDate, 20, storeId),
+      reportRepository.getExpensesByCategory(dates.startDate, dates.endDate, storeId),
+      reportRepository.getRecentExpenses(dates.startDate, dates.endDate, 20, storeId),
     ]);
 
     return {
@@ -47,16 +47,17 @@ class ReportService {
     return `"${str}"`;
   }
 
-  async exportSalesCsv({ startDate, endDate }) {
+  async exportSalesCsv({ startDate, endDate, storeId = null }) {
     const dates = this.getDateRangeDefaults(startDate, endDate);
-    const rows = await reportRepository.getAllSalesForExport(dates.startDate, dates.endDate);
+    const rows = await reportRepository.getAllSalesForExport(dates.startDate, dates.endDate, storeId);
 
-    const headers = ['No. Invoice', 'Tanggal', 'Kasir', 'Metode Pembayaran', 'Subtotal', 'Diskon', 'Total', 'Status'];
+    const headers = ['No. Invoice', 'Toko', 'Tanggal', 'Kasir', 'Metode Pembayaran', 'Subtotal', 'Diskon', 'Total', 'Status'];
     const lines = [headers.join(',')];
 
     rows.forEach(r => {
       const line = [
         this.escapeCsvField(r.invoice_number),
+        this.escapeCsvField(r.store_name || '-'),
         this.escapeCsvField(new Date(r.created_at).toLocaleString('id-ID')),
         this.escapeCsvField(r.cashier_name || '-'),
         this.escapeCsvField(r.payment_method),
@@ -74,13 +75,14 @@ class ReportService {
     };
   }
 
-  async exportProductsCsv() {
-    const rows = await reportRepository.getAllProductsForExport();
-    const headers = ['SKU', 'Nama Produk', 'Kategori', 'Harga Modal', 'Harga Jual', 'Stok Saat Ini', 'Batas Minimum', 'Satuan', 'Status'];
+  async exportProductsCsv(storeId = null) {
+    const rows = await reportRepository.getAllProductsForExport(storeId);
+    const headers = ['Toko', 'SKU', 'Nama Produk', 'Kategori', 'Harga Modal', 'Harga Jual', 'Stok Saat Ini', 'Batas Minimum', 'Satuan', 'Status'];
     const lines = [headers.join(',')];
 
     rows.forEach(p => {
       const line = [
+        this.escapeCsvField(p.store_name || '-'),
         this.escapeCsvField(p.sku),
         this.escapeCsvField(p.name),
         this.escapeCsvField(p.category_name || '-'),
@@ -101,15 +103,16 @@ class ReportService {
     };
   }
 
-  async exportExpensesCsv({ startDate, endDate }) {
+  async exportExpensesCsv({ startDate, endDate, storeId = null }) {
     const dates = this.getDateRangeDefaults(startDate, endDate);
-    const rows = await reportRepository.getAllExpensesForExport(dates.startDate, dates.endDate);
+    const rows = await reportRepository.getAllExpensesForExport(dates.startDate, dates.endDate, storeId);
 
-    const headers = ['Tanggal', 'Kategori', 'Nominal (Rp)', 'Keterangan', 'Pencatat'];
+    const headers = ['Toko', 'Tanggal', 'Kategori', 'Nominal (Rp)', 'Keterangan', 'Pencatat'];
     const lines = [headers.join(',')];
 
     rows.forEach(r => {
       const line = [
+        this.escapeCsvField(r.store_name || '-'),
         this.escapeCsvField(new Date(r.expense_date).toLocaleDateString('id-ID')),
         this.escapeCsvField(r.category),
         this.escapeCsvField(r.amount),

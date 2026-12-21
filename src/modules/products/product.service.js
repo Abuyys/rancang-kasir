@@ -15,22 +15,28 @@ class ProductService {
     return product;
   }
 
-  async getByBarcode(barcode) {
+  async getByBarcode(barcode, storeId = null) {
     if (!barcode || typeof barcode !== 'string') {
       throw Object.assign(new Error('Barcode tidak boleh kosong.'), { statusCode: 400 });
     }
     const cleaned = barcode.trim();
-    const product = await productRepository.findByBarcode(cleaned);
+    const product = await productRepository.findByBarcode(cleaned, storeId);
     if (!product) {
       throw Object.assign(new Error(`Produk dengan barcode "${cleaned}" tidak ditemukan.`), { statusCode: 404 });
     }
     return product;
   }
 
-  async create(data, userId = null, ipAddress = null) {
-    const existingSku = await productRepository.findBySku(data.sku);
+  async create(data, userId = null, ipAddress = null, storeId = null) {
+    const resolvedStoreId = parseInt(storeId || data.store_id, 10);
+    if (!resolvedStoreId) {
+      throw Object.assign(new Error('Pilih toko spesifik terlebih dahulu sebelum menambah produk.'), { statusCode: 422 });
+    }
+    data.store_id = resolvedStoreId;
+
+    const existingSku = await productRepository.findBySku(data.sku, resolvedStoreId);
     if (existingSku) {
-      throw Object.assign(new Error('SKU sudah digunakan.'), { statusCode: 409 });
+      throw Object.assign(new Error('SKU sudah digunakan di toko ini.'), { statusCode: 409 });
     }
     if (data.barcode && String(data.barcode).trim() !== '') {
       const cleanedBarcode = String(data.barcode).trim();
@@ -38,9 +44,9 @@ class ProductService {
       if (!validation.valid) {
         throw Object.assign(new Error(validation.error || 'Format atau check-digit barcode tidak valid.'), { statusCode: 422 });
       }
-      const existingBarcode = await productRepository.findByBarcode(cleanedBarcode);
+      const existingBarcode = await productRepository.findByBarcode(cleanedBarcode, resolvedStoreId);
       if (existingBarcode) {
-        throw Object.assign(new Error(`Barcode "${cleanedBarcode}" sudah digunakan oleh produk "${existingBarcode.name}".`), { statusCode: 409 });
+        throw Object.assign(new Error(`Barcode "${cleanedBarcode}" sudah digunakan oleh produk "${existingBarcode.name}" di toko ini.`), { statusCode: 409 });
       }
       data.barcode = cleanedBarcode;
       data.barcode_type = validation.type;
@@ -69,7 +75,8 @@ class ProductService {
         'product',
         String(id),
         `Tambah barcode ${data.barcode} (${data.barcode_type}) pada produk baru "${data.name}"`,
-        ipAddress
+        ipAddress,
+        resolvedStoreId
       );
     }
 
@@ -81,9 +88,9 @@ class ProductService {
     if (!product) {
       throw Object.assign(new Error('Produk tidak ditemukan.'), { statusCode: 404 });
     }
-    const existingSku = await productRepository.findBySku(data.sku);
+    const existingSku = await productRepository.findBySku(data.sku, product.store_id);
     if (existingSku && existingSku.id !== parseInt(id)) {
-      throw Object.assign(new Error('SKU sudah digunakan produk lain.'), { statusCode: 409 });
+      throw Object.assign(new Error('SKU sudah digunakan produk lain di toko ini.'), { statusCode: 409 });
     }
 
     const oldBarcode = product.barcode;
@@ -95,9 +102,9 @@ class ProductService {
       if (!validation.valid) {
         throw Object.assign(new Error(validation.error || 'Format atau check-digit barcode tidak valid.'), { statusCode: 422 });
       }
-      const existingBarcode = await productRepository.findByBarcode(cleanedBarcode);
+      const existingBarcode = await productRepository.findByBarcode(cleanedBarcode, product.store_id);
       if (existingBarcode && existingBarcode.id !== parseInt(id)) {
-        throw Object.assign(new Error(`Barcode "${cleanedBarcode}" sudah digunakan oleh produk "${existingBarcode.name}".`), { statusCode: 409 });
+        throw Object.assign(new Error(`Barcode "${cleanedBarcode}" sudah digunakan oleh produk "${existingBarcode.name}" di toko ini.`), { statusCode: 409 });
       }
       data.barcode = cleanedBarcode;
       data.barcode_type = validation.type;
@@ -131,7 +138,8 @@ class ProductService {
         'product',
         String(id),
         `Perubahan barcode produk "${product.name}" dari "${oldBarcode || '-'}" menjadi "${data.barcode || '-'}"`,
-        ipAddress
+        ipAddress,
+        product.store_id
       );
     }
 

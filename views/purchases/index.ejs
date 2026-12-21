@@ -1,5 +1,5 @@
 <div class="page-header">
-  <h1>🛍️ Pembelian</h1>
+  <h1><%- icon('bag') %> Pembelian</h1>
   <a href="/purchases/create" class="btn btn-primary">+ Buat Pembelian</a>
 </div>
 
@@ -43,7 +43,12 @@
           <% purchases.forEach((p, i) => { %>
           <tr>
             <td><%= (pagination.page - 1) * 20 + i + 1 %></td>
-            <td><a href="/purchases/<%= p.id %>"><strong><%= p.purchase_number %></strong></a></td>
+            <td>
+              <a href="/purchases/<%= p.id %>"><strong><%= p.purchase_number %></strong></a>
+              <% if (typeof isAllStores !== 'undefined' && isAllStores && p.store_name) { %>
+                <br><span class="branch-badge" style="margin-top:0.2rem"><%= p.store_name %></span>
+              <% } %>
+            </td>
             <td><%= p.supplier_name %></td>
             <td style="text-align:right">Rp <%= new Intl.NumberFormat('id-ID').format(p.total) %></td>
             <td>

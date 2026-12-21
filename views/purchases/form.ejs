@@ -1,6 +1,6 @@
 <div class="page-header">
-  <h1>➕ Buat Pembelian</h1>
-  <a href="/purchases" class="btn btn-secondary">← Kembali</a>
+  <h1><%- icon('plus') %> Buat Pembelian</h1>
+  <a href="/purchases" class="btn btn-secondary">Kembali</a>
 </div>
 
 <style>
@@ -64,13 +64,13 @@
 }
 .product-option:last-child { border-bottom: none; }
 html[data-theme="dark"] .product-dropdown {
-  background: var(--bg-card, #151e32);
-  border-color: var(--border-color, #334155);
+  background: var(--bg-card, #141e19);
+  border-color: var(--border-color, #24352c);
   box-shadow: 0 8px 24px rgba(0,0,0,0.5);
 }
 html[data-theme="dark"] .product-option {
-  border-bottom-color: var(--border-color, #334155);
-  color: var(--text-main, #f8fafc);
+  border-bottom-color: var(--border-color, #24352c);
+  color: var(--text-main, #edf2ee);
 }
 .product-option:hover, .product-option.active {
   background: var(--primary, #6c63ff);
@@ -118,7 +118,7 @@ html[data-theme="dark"] .product-option {
               <td><input type="number" name="quantity" class="form-control item-qty" min="0.001" step="any" value="1" required></td>
               <td><input type="number" name="unit_cost" class="form-control item-cost" min="0" step="1" value="0" required></td>
               <td class="item-subtotal" style="text-align:right;vertical-align:middle;font-weight:bold">0</td>
-              <td><button type="button" class="btn btn-sm btn-danger remove-item">✖</button></td>
+              <td><button type="button" class="btn btn-sm btn-danger remove-item" aria-label="Hapus item"><%- icon('close') %></button></td>
             </tr>
           </tbody>
           <tfoot>
@@ -136,7 +136,7 @@ html[data-theme="dark"] .product-option {
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Simpan Pembelian (Draft)</button>
+        <button type="submit" class="btn btn-primary">Simpan &amp; Tambah Stok</button>
         <a href="/purchases" class="btn btn-secondary">Batal</a>
       </div>
     </form>

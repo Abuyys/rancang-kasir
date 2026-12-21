@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
     <a href="/users" class="btn btn-secondary btn-sm" style="margin-bottom:0.5rem;display:inline-block">← Kembali ke Daftar Pengguna</a>
-    <h1><%= user ? '✏️ Ubah Data Pengguna' : '➕ Tambah Pengguna Baru' %></h1>
+    <h1><%- user ? icon('edit') + ' Ubah Data Pengguna' : icon('plus') + ' Tambah Pengguna Baru' %></h1>
   </div>
 </div>
 
@@ -31,9 +31,22 @@
       <div class="form-group">
         <label for="role">Role / Peran <span style="color:red">*</span></label>
         <select id="role" name="role" class="form-control" required>
-          <option value="cashier" <%= user && user.role === 'cashier' ? 'selected' : '' %>>Kasir (Hanya POS & Riwayat Transaksi Sendiri)</option>
-          <option value="admin" <%= user && user.role === 'admin' ? 'selected' : '' %>>Admin (Akses Penuh Seluruh Sistem)</option>
+          <option value="cashier" <%= !user || user.role === 'cashier' ? 'selected' : '' %>>Kasir (Terkunci ke 1 Toko)</option>
+          <option value="admin" <%= user && user.role === 'admin' ? 'selected' : '' %>>Admin (Akses Semua Toko)</option>
         </select>
+      </div>
+
+      <div class="form-group" id="storeAssignGroup">
+        <label for="store_id">Penempatan Toko <span style="color:red">*</span></label>
+        <select id="store_id" name="store_id" class="form-control">
+          <option value="">-- Pilih Toko --</option>
+          <% if (typeof stores !== 'undefined' && stores.length > 0) { %>
+            <% stores.forEach(st => { %>
+              <option value="<%= st.id %>" <%= user && Number(user.store_id) === Number(st.id) ? 'selected' : '' %>><%= st.name %> (<%= st.code %>)</option>
+            <% }); %>
+          <% } %>
+        </select>
+        <small class="text-muted">Kasir hanya dapat melihat produk, harga, dan transaksi dari toko ini.</small>
       </div>
 
       <div class="form-group">
@@ -51,3 +64,20 @@
     </form>
   </div>
 </div>
+
+<script>
+(function() {
+  const roleSelect = document.getElementById('role');
+  const storeGroup = document.getElementById('storeAssignGroup');
+  const storeSelect = document.getElementById('store_id');
+  function syncStoreField() {
+    const isCashier = roleSelect.value === 'cashier';
+    storeGroup.style.display = isCashier ? '' : 'none';
+    storeSelect.required = isCashier;
+    storeSelect.disabled = !isCashier;
+    if (!isCashier) storeSelect.value = '';
+  }
+  roleSelect.addEventListener('change', syncStoreField);
+  syncStoreField();
+})();
+</script>

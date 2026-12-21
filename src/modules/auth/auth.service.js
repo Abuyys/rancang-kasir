@@ -29,6 +29,15 @@ class AuthService {
       throw Object.assign(new Error('Username atau password salah.'), { statusCode: 401 });
     }
 
+    if (user.role === 'cashier') {
+      if (!user.store_id) {
+        throw Object.assign(new Error('Akun kasir belum ditugaskan ke toko manapun. Hubungi admin.'), { statusCode: 403 });
+      }
+      if (!user.store_is_active) {
+        throw Object.assign(new Error('Toko tempat Anda bertugas sedang nonaktif. Hubungi admin.'), { statusCode: 403 });
+      }
+    }
+
     // Update last login
     await authRepository.updateLastLogin(user.id);
 

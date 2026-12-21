@@ -47,7 +47,7 @@ class ReturnService {
   /**
    * Create a return request (Atomic)
    */
-  async createReturn({ sale_id, items, reason }, userId) {
+  async createReturn({ sale_id, items, reason }, userId, storeId = null) {
     if (!reason || reason.trim() === '') {
       throw Object.assign(new Error('Alasan retur wajib diisi.'), { statusCode: 422 });
     }
@@ -70,6 +70,9 @@ class ReturnService {
       }
 
       const sale = saleRows[0];
+      if (storeId && Number(sale.store_id) !== Number(storeId)) {
+        throw Object.assign(new Error('Anda tidak memiliki akses ke transaksi toko lain.'), { statusCode: 403 });
+      }
       if (sale.status === 'cancelled') {
         throw Object.assign(new Error('Transaksi sudah dibatalkan.'), { statusCode: 422 });
       }
@@ -136,11 +139,12 @@ class ReturnService {
         throw Object.assign(new Error('Kuantitas retur harus lebih dari 0 untuk minimal satu item.'), { statusCode: 422 });
       }
 
-      // 5. Generate return number
-      const returnNumber = await generateReturnNumber(pool);
+      // 5. Generate return number scoped to sale's store
+      const returnNumber = await generateReturnNumber(conn, sale.store_id);
 
       // 6. Create return record
       const returnId = await returnRepository.createReturn(conn, {
+        store_id: sale.store_id,
         return_number: returnNumber,
         sale_id: sale.id,
         user_id: userId,
@@ -211,10 +215,10 @@ class ReturnService {
         if (item.restock) {
           const qty = parseFloat(item.quantity);
 
-          // Lock product row
+          // Lock product row scoped to sale's store
           const [productRows] = await conn.execute(
-            'SELECT * FROM products WHERE id = ? FOR UPDATE',
-            [item.product_id]
+            'SELECT * FROM products WHERE id = ? AND store_id = ? FOR UPDATE',
+            [item.product_id, sale.store_id]
           );
 
           if (productRows.length > 0) {
@@ -225,9 +229,10 @@ class ReturnService {
             await conn.execute('UPDATE products SET stock = ? WHERE id = ?', [stockAfter, product.id]);
 
             await conn.execute(
-              `INSERT INTO stock_movements (product_id, user_id, movement_type, quantity_change, stock_before, stock_after, reference_type, reference_id, note, created_at)
-               VALUES (?, ?, 'sale_return', ?, ?, ?, 'return', ?, ?, NOW())`,
+              `INSERT INTO stock_movements (store_id, product_id, user_id, movement_type, quantity_change, stock_before, stock_after, reference_type, reference_id, note, created_at)
+               VALUES (?, ?, ?, 'sale_return', ?, ?, ?, 'return', ?, ?, NOW())`,
               [
+                sale.store_id,
                 product.id,
                 adminId,
                 qty,

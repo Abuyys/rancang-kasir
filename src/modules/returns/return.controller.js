@@ -1,4 +1,5 @@
 const returnService = require('./return.service');
+const { assertRecordStore } = require('../../middlewares/store.middleware');
 
 class ReturnController {
   // GET /returns - List of returns
@@ -10,6 +11,7 @@ class ReturnController {
 
       const result = await returnService.getAll({
         userId,
+        storeId: req.storeId,
         status: status || null,
         search: search || '',
         page: parseInt(page) || 1,
@@ -35,7 +37,9 @@ class ReturnController {
       if (sale_id || invoice) {
         try {
           sale = await returnService.getSaleForReturn(sale_id || invoice);
+          assertRecordStore(sale, req);
         } catch (e) {
+          sale = null;
           req.session.error_msg = e.message;
         }
       }
@@ -60,7 +64,7 @@ class ReturnController {
         sale_id: req.body.sale_id,
         items,
         reason: req.body.reason,
-      }, req.session.user.id);
+      }, req.session.user.id, req.session.user.role === 'admin' ? null : req.storeId);
 
       req.session.success_msg = `Pengajuan retur ${ret.return_number} berhasil dibuat!`;
       res.redirect(`/returns/${ret.id}`);
@@ -74,6 +78,7 @@ class ReturnController {
   async detail(req, res, next) {
     try {
       const ret = await returnService.getById(req.params.id);
+      assertRecordStore(ret, req);
       const isAdmin = req.session.user.role === 'admin';
       const isOwner = req.session.user.id === ret.user_id;
 
@@ -131,7 +136,7 @@ class ReturnController {
       const { status, search, page, limit } = req.query;
       const userId = req.session.user.role === 'admin' ? null : req.session.user.id;
       const result = await returnService.getAll({
-        userId, status, search, page: parseInt(page) || 1, limit: parseInt(limit) || 20,
+        userId, storeId: req.storeId, status, search, page: parseInt(page) || 1, limit: parseInt(limit) || 20,
       });
       res.json({ success: true, data: result });
     } catch (err) {
@@ -142,6 +147,7 @@ class ReturnController {
   async apiDetail(req, res) {
     try {
       const ret = await returnService.getById(req.params.id);
+      assertRecordStore(ret, req);
       res.json({ success: true, data: ret });
     } catch (err) {
       res.status(err.statusCode || 500).json({ success: false, message: err.message });
@@ -158,7 +164,7 @@ class ReturnController {
         sale_id: req.body.sale_id,
         items,
         reason: req.body.reason,
-      }, req.session.user.id);
+      }, req.session.user.id, req.session.user.role === 'admin' ? null : req.storeId);
 
       res.status(201).json({ success: true, message: 'Retur berhasil diajukan.', data: ret });
     } catch (err) {

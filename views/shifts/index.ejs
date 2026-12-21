@@ -1,11 +1,11 @@
 <div class="page-header">
-  <h1>⏰ Shift Kasir</h1>
+  <h1><%- icon('clock') %> Shift Kasir</h1>
   <div>
     <% if (openShift) { %>
       <span class="badge badge-success" style="font-size:0.9rem;padding:0.5rem 1rem">Shift Aktif (sejak <%= openShift.opened_at %>)</span>
       <a href="/shifts/<%= openShift.id %>/close" class="btn btn-danger">Tutup Shift</a>
     <% } else { %>
-      <a href="/shifts/open" class="btn btn-primary">▶ Buka Shift</a>
+      <a href="/shifts/open" class="btn btn-primary"><%- icon('play') %> Buka Shift</a>
     <% } %>
   </div>
 </div>
@@ -38,7 +38,12 @@
           <% shifts.forEach((s, i) => { %>
           <tr>
             <td><%= (pagination.page-1)*20+i+1 %></td>
-            <td><strong><%= s.user_name %></strong></td>
+            <td>
+              <strong><%= s.user_name %></strong>
+              <% if (typeof isAllStores !== 'undefined' && isAllStores && s.store_name) { %>
+                <br><span class="branch-badge" style="margin-top:0.2rem"><%= s.store_name %></span>
+              <% } %>
+            </td>
             <td><small><%= s.opened_at %></small></td>
             <td><small><%= s.closed_at || '-' %></small></td>
             <td style="text-align:right">Rp <%= new Intl.NumberFormat('id-ID').format(s.opening_cash) %></td>

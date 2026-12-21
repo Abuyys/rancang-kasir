@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
-  <link rel="stylesheet" href="/css/label-print.css">
+  <link rel="stylesheet" href="/css/label-print.css?v=1.0.1">
   <style id="dynamicPageStyle">
     /* Dynamic @page based on size */
     <% if (size === '38x25') { %>
@@ -17,11 +17,12 @@
   </style>
 </head>
 <body id="printBody" class="size-<%= size %> print-size-<%= size %>">
+  <script src="/js/icons.js?v=1.0.0"></script>
 
   <!-- Screen Only Toolbar -->
   <div class="label-toolbar no-print">
     <div class="label-toolbar-title">
-      <span style="font-size:1.35rem">🏷️</span>
+      <span style="font-size:1.35rem;display:inline-flex;align-items:center"><%- icon('tag') %></span>
       <span>Cetak Label Barcode</span>
       <span id="prodCountBadge" class="toolbar-badge accent">
         <%= products.length %> Produk
@@ -43,7 +44,7 @@
 
       <!-- Quick Add Autocomplete -->
       <div class="quick-add-wrap">
-        <input type="text" id="quickAddInput" class="quick-add-input" placeholder="🔍 Tambah / scan barcode..." autocomplete="off">
+        <input type="text" id="quickAddInput" class="quick-add-input" placeholder="Tambah / scan barcode..." autocomplete="off">
         <div id="quickAddDropdown" class="quick-add-dropdown" style="display:none"></div>
       </div>
 
@@ -106,14 +107,14 @@
     <div class="picker-modal" onclick="event.stopPropagation()">
       <div class="picker-modal-header">
         <div class="picker-modal-title">
-          <span>📋</span>
+          <span><%- icon('clipboard') %></span>
           <span>Pilih Produk untuk Cetak Label Barcode</span>
         </div>
-        <button type="button" class="picker-modal-close" onclick="closeProductPicker()" aria-label="Tutup">✕</button>
+        <button type="button" class="picker-modal-close" onclick="closeProductPicker()" aria-label="Tutup"><%- icon('close') %></button>
       </div>
 
       <div class="picker-modal-toolbar">
-        <input type="text" id="modalSearchInput" class="picker-search-input" placeholder="🔍 Cari nama produk, SKU, atau barcode..." oninput="filterModalProducts()">
+        <input type="text" id="modalSearchInput" class="picker-search-input" placeholder="Cari nama produk, SKU, atau barcode..." oninput="filterModalProducts()">
         
         <select id="modalCategoryFilter" class="picker-filter-select" onchange="filterModalProducts()">
           <option value="">Semua Kategori</option>
@@ -130,10 +131,10 @@
 
         <div style="display:flex;gap:0.4rem;margin-left:auto">
           <button type="button" class="btn-secondary-action" onclick="modalSelectAll(true)" style="padding:0.4rem 0.65rem;font-size:0.8rem">
-            ✓ Pilih Semua
+            <%- icon('check') %> Pilih Semua
           </button>
           <button type="button" class="btn-secondary-action" onclick="modalSelectAll(false)" style="padding:0.4rem 0.65rem;font-size:0.8rem">
-            ✕ Kosongkan
+            <%- icon('close') %> Kosongkan
           </button>
         </div>
       </div>
@@ -236,17 +237,17 @@
         if (totalStoreProductsWithBarcode > 0) {
           container.innerHTML = `
             <div class="empty-state-card no-print">
-              <div class="empty-state-icon">📋</div>
+              <div class="empty-state-icon">${icon('clipboard')}</div>
               <h3 class="empty-state-title">Tidak Ada Produk untuk Dicetak</h3>
               <p class="empty-state-desc">
                 Pilih satu atau beberapa produk dari daftar katalog untuk mulai mencetak label barcode.
               </p>
               <div class="empty-state-actions">
                 <button type="button" class="btn-picker-action" onclick="openProductPicker()" style="font-size:0.95rem;padding:0.65rem 1.25rem">
-                  ➕ Pilih Produk dari Katalog
+                  ${icon('plus')} Pilih Produk dari Katalog
                 </button>
                 <button type="button" class="btn-secondary-action" onclick="loadAllProductsWithBarcode()" style="font-size:0.9rem;padding:0.55rem 1.1rem">
-                  🏷️ Cetak Semua Produk (${totalStoreProductsWithBarcode} Produk Berbarcode)
+                  ${icon('tag')} Cetak Semua Produk (${totalStoreProductsWithBarcode} Produk Berbarcode)
                 </button>
                 <a href="/products" class="btn-back-action" style="font-size:0.85rem">
                   Buka Katalog Produk
@@ -257,14 +258,14 @@
         } else {
           container.innerHTML = `
             <div class="empty-state-card no-print">
-              <div class="empty-state-icon">⚠️</div>
+              <div class="empty-state-icon">${icon('alert')}</div>
               <h3 class="empty-state-title">Belum Ada Produk dengan Barcode</h3>
               <p class="empty-state-desc">
                 Semua produk di sistem Anda belum memiliki barcode. Anda dapat membuat barcode EAN-13 otomatis secara instan untuk semua produk sekaligus.
               </p>
               <div class="empty-state-actions">
                 <button type="button" class="btn-print-action" onclick="generateBulkBarcodes()" style="font-size:0.95rem;padding:0.65rem 1.25rem">
-                  ⚡ Generate Barcode Otomatis (EAN-13)
+                  ${icon('barcode')} Generate Barcode Otomatis (EAN-13)
                 </button>
                 <a href="/products" class="btn-back-action" style="font-size:0.85rem">
                   Buka Katalog Produk
@@ -292,7 +293,7 @@
               <span style="font-size:0.75rem;font-weight:700;padding:0 5px;min-width:20px;text-align:center">${copies}</span>
               <button type="button" class="btn-group-action" onclick="changeItemCopies(${product.id}, 1)" title="Tambah label">+</button>
             </div>
-            <button type="button" class="btn-group-action btn-group-remove" onclick="removeProductFromQueue(${product.id})" title="Hapus dari antrean">✕</button>
+            <button type="button" class="btn-group-action btn-group-remove" onclick="removeProductFromQueue(${product.id})" title="Hapus dari antrean" aria-label="Hapus dari antrean">${icon('close')}</button>
           </div>
         `;
 
@@ -430,7 +431,7 @@
           <div class="quick-add-item" onclick="quickSelectProduct(${p.id})">
             <div>
               <div class="quick-add-item-name">${escapeHtml(p.name)}</div>
-              <div class="quick-add-item-sku">SKU: ${escapeHtml(p.sku)} • ${hasBarcode ? '🏷️ ' + escapeHtml(p.barcode) : '<span style="color:#ef4444">⚠️ Belum ada barcode</span>'}</div>
+              <div class="quick-add-item-sku">SKU: ${escapeHtml(p.sku)} • ${hasBarcode ? icon('tag') + ' ' + escapeHtml(p.barcode) : '<span style="color:#ef4444">' + icon('alert') + ' Belum ada barcode</span>'}</div>
             </div>
             <div class="quick-add-item-price">
               Rp ${new Intl.NumberFormat('id-ID').format(p.selling_price)}
@@ -477,7 +478,7 @@
       if (!prod) return;
 
       if (!prod.barcode || !prod.barcode.trim()) {
-        showToast(`⚠️ "${prod.name}" belum memiliki barcode. Silakan buat barcode terlebih dahulu.`, 3500);
+        showToast(`"${prod.name}" belum memiliki barcode. Silakan buat barcode terlebih dahulu.`, 3500, 'alert');
         return;
       }
 
@@ -582,8 +583,8 @@
             <td>${escapeHtml(p.category_name || '-')}</td>
             <td>
               ${hasBarcode 
-                ? `<span class="picker-badge-barcode">🏷️ ${escapeHtml(p.barcode)}</span>` 
-                : `<span class="picker-badge-nobarcode">⚠️ Belum Ada</span>`}
+                ? `<span class="picker-badge-barcode">${icon('tag')} ${escapeHtml(p.barcode)}</span>` 
+                : `<span class="picker-badge-nobarcode">${icon('alert')} Belum Ada</span>`}
             </td>
             <td style="text-align:right;font-weight:700;color:#0f172a">
               Rp ${new Intl.NumberFormat('id-ID').format(p.selling_price)}
@@ -703,7 +704,7 @@
     // --- Print & Navigation Handlers ---
     function handlePrintNow() {
       if (state.items.size === 0) {
-        showToast('⚠️ Pilih minimal 1 produk untuk dicetak.');
+        showToast('Pilih minimal 1 produk untuk dicetak.', 2500, 'alert');
         openProductPicker();
         return;
       }
@@ -729,9 +730,9 @@
     }
 
     let toastTimer = null;
-    function showToast(msg, duration = 2500) {
+    function showToast(msg, duration = 2500, iconName = null) {
       const toast = document.getElementById('printToast');
-      toast.textContent = msg;
+      toast.innerHTML = (iconName ? icon(iconName) + ' ' : '') + escapeHtml(msg);
       toast.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {

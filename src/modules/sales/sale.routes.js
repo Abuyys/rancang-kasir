@@ -2,10 +2,11 @@ const express = require('express');
 const router = express.Router();
 const ctrl = require('./sale.controller');
 const { requireAuth } = require('../../middlewares/auth.middleware');
+const { requireActiveStore } = require('../../middlewares/store.middleware');
 
 // POS Interface
-router.get('/pos', requireAuth, ctrl.posPage.bind(ctrl));
-router.post('/api/sales/checkout', requireAuth, ctrl.checkout.bind(ctrl));
+router.get('/pos', requireAuth, requireActiveStore, ctrl.posPage.bind(ctrl));
+router.post('/api/sales/checkout', requireAuth, requireActiveStore, ctrl.checkout.bind(ctrl));
 router.get('/api/sales/:id', requireAuth, ctrl.apiDetail.bind(ctrl));
 router.post('/api/sales/:id/cancel', requireAuth, ctrl.apiCancel.bind(ctrl));
 

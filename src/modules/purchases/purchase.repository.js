@@ -1,10 +1,11 @@
 const pool = require('../../config/database');
 
 class PurchaseRepository {
-  async findAll({ search = '', status = null, supplierId = null, page = 1, limit = 20 } = {}) {
+  async findAll({ search = '', status = null, supplierId = null, storeId = null, page = 1, limit = 20 } = {}) {
     let where = 'WHERE 1=1';
     const params = [];
 
+    if (storeId) { where += ' AND pu.store_id = ?'; params.push(storeId); }
     if (search) {
       where += ' AND (pu.purchase_number LIKE ? OR pu.supplier_invoice_number LIKE ?)';
       params.push(`%${search}%`, `%${search}%`);
@@ -19,10 +20,11 @@ class PurchaseRepository {
     const offset = (page - 1) * limit;
 
     const [rows] = await pool.query(
-      `SELECT pu.*, s.name as supplier_name, u.name as user_name
+      `SELECT pu.*, s.name as supplier_name, u.name as user_name, st.name as store_name
        FROM purchases pu
        LEFT JOIN suppliers s ON s.id = pu.supplier_id
        LEFT JOIN users u ON u.id = pu.user_id
+       LEFT JOIN stores st ON st.id = pu.store_id
        ${where}
        ORDER BY pu.created_at DESC
        LIMIT ? OFFSET ?`,
@@ -33,10 +35,11 @@ class PurchaseRepository {
 
   async findById(id) {
     const [rows] = await pool.execute(
-      `SELECT pu.*, s.name as supplier_name, u.name as user_name
+      `SELECT pu.*, s.name as supplier_name, u.name as user_name, st.name as store_name
        FROM purchases pu
        LEFT JOIN suppliers s ON s.id = pu.supplier_id
        LEFT JOIN users u ON u.id = pu.user_id
+       LEFT JOIN stores st ON st.id = pu.store_id
        WHERE pu.id = ?`, [id]
     );
     if (rows.length === 0) return null;
@@ -53,11 +56,13 @@ class PurchaseRepository {
   }
 
   async create(conn, data) {
+    const status = data.status || 'received';
+    const receivedExpr = status === 'received' ? 'NOW()' : 'NULL';
     const [result] = await conn.execute(
-      `INSERT INTO purchases (purchase_number, supplier_id, user_id, supplier_invoice_number, subtotal, discount, total, status, purchased_at, notes)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'draft', NOW(), ?)`,
-      [data.purchase_number, data.supplier_id, data.user_id, data.supplier_invoice_number || null,
-       data.subtotal, data.discount || 0, data.total, data.notes || null]
+      `INSERT INTO purchases (store_id, purchase_number, supplier_id, user_id, supplier_invoice_number, subtotal, discount, total, status, purchased_at, received_at, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ${receivedExpr}, ?)`,
+      [data.store_id, data.purchase_number, data.supplier_id, data.user_id, data.supplier_invoice_number || null,
+       data.subtotal, data.discount || 0, data.total, status, data.notes || null]
     );
     return result.insertId;
   }

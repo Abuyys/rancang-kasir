@@ -1,33 +1,104 @@
-<div class="auth-container">
-  <div class="auth-card">
-    <div class="auth-header">
-      <div class="auth-brand">
-        <img src="/images/bariklana-logo.png" alt="Bariklana Logo" class="brand-logo">
-        <h1>BarikLana</h1>
+<div class="auth-shell">
+  <section class="auth-brand-panel" aria-label="Informasi BarikLana POS">
+    <div class="auth-brand-top">
+      <div class="auth-logo-tile">
+        <img src="/images/bariklana-logo.png" alt="Logo BarikLana" width="120" height="68" fetchpriority="high">
       </div>
-      <p>Aplikasi Kasir Minimarket</p>
+      <div class="auth-brand-kicker">Sistem Kasir &amp; Stok Minimarket</div>
+      <h2 class="auth-brand-heading">Kelola transaksi, stok, dan cabang toko dalam satu tempat.</h2>
+      <p class="auth-brand-copy">
+        Dirancang untuk kasir harian dan admin pusat: harga dan stok terpisah per cabang, barcode siap cetak, serta laporan keuangan per toko atau gabungan.
+      </p>
     </div>
 
-    <div id="js-alert" class="alert alert-error" style="display: none;"></div>
-    <% if (typeof error_msg !== 'undefined' && error_msg) { %>
-      <div class="alert alert-error"><%= error_msg %></div>
-    <% } %>
-    <% if (typeof success_msg !== 'undefined' && success_msg) { %>
-      <div class="alert alert-success"><%= success_msg %></div>
-    <% } %>
+    <div class="auth-feature-list" aria-label="Ringkasan kemampuan">
+      <div class="auth-feature-item">
+        <span class="auth-feature-mark" aria-hidden="true"><%- icon('cart') %></span>
+        <div>
+          <strong>Kasir &amp; Struk Thermal</strong>
+          <span>Scan barcode, hitung kembalian, dan cetak struk per cabang.</span>
+        </div>
+      </div>
+      <div class="auth-feature-item">
+        <span class="auth-feature-mark" aria-hidden="true"><%- icon('shop') %></span>
+        <div>
+          <strong>Multi-Cabang Terpisah</strong>
+          <span>Satu admin pusat memantau banyak toko; kasir terkunci di cabangnya.</span>
+        </div>
+      </div>
+      <div class="auth-feature-item">
+        <span class="auth-feature-mark" aria-hidden="true"><%- icon('report') %></span>
+        <div>
+          <strong>Laporan &amp; Stok Akurat</strong>
+          <span>Pantau omzet, pengeluaran operasional, retur, dan peringatan stok menipis.</span>
+        </div>
+      </div>
+    </div>
 
-    <form id="loginForm" action="/auth/login" method="POST" class="auth-form">
-      <div class="form-group">
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" placeholder="Masukkan username" required autofocus>
+    <div class="auth-brand-footer">BarikLana POS</div>
+  </section>
+
+  <main class="auth-form-panel">
+    <div class="auth-form-wrap">
+      <div class="auth-mobile-logo">
+        <div class="auth-logo-tile auth-logo-tile-sm">
+          <img src="/images/bariklana-logo.png" alt="Logo BarikLana" width="84" height="48">
+        </div>
+        <span>BarikLana POS</span>
       </div>
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" placeholder="Masukkan password" required>
+
+      <div class="auth-form-header">
+        <h1>Masuk ke akun</h1>
+        <p>Gunakan akun admin atau kasir yang diberikan pengelola toko.</p>
       </div>
-      <button type="submit" id="submitBtn" class="btn btn-primary btn-block">Login</button>
-    </form>
-  </div>
+
+      <div id="js-alert" class="alert alert-error" role="alert" style="display:none;"></div>
+      <% if (typeof error_msg !== 'undefined' && error_msg) { %>
+        <div class="alert alert-error" role="alert"><%= error_msg %></div>
+      <% } %>
+      <% if (typeof success_msg !== 'undefined' && success_msg) { %>
+        <div class="alert alert-success" role="status"><%= success_msg %></div>
+      <% } %>
+
+      <form id="loginForm" action="/auth/login" method="POST" class="auth-form no-loading">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" class="form-control" autocomplete="username" placeholder="Contoh: kasir1 atau admin" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="pw-field-wrap">
+            <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" placeholder="Masukkan password" required>
+            <button type="button" id="togglePwBtn" class="pw-toggle-btn" aria-label="Tampilkan password" aria-pressed="false">
+              Lihat
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary btn-block auth-submit-btn">Masuk</button>
+      </form>
+
+      <div class="auth-form-foot">
+        <button type="button" class="theme-switch" id="themeToggleBtn" role="switch" aria-checked="false" title="Ubah ke Mode Gelap (Alt + T)" aria-label="Ubah ke Mode Gelap">
+          <span class="theme-switch-track" aria-hidden="true">
+            <span class="theme-switch-icon theme-switch-sun">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </span>
+            <span class="theme-switch-icon theme-switch-moon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+              </svg>
+            </span>
+            <span class="theme-switch-thumb"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </main>
 </div>
 
 <script>
@@ -35,6 +106,18 @@
     const form = document.getElementById('loginForm');
     const alertBox = document.getElementById('js-alert');
     const submitBtn = document.getElementById('submitBtn');
+    const pwInput = document.getElementById('password');
+    const togglePwBtn = document.getElementById('togglePwBtn');
+
+    if (togglePwBtn && pwInput) {
+      togglePwBtn.addEventListener('click', function() {
+        const showing = pwInput.type === 'text';
+        pwInput.type = showing ? 'password' : 'text';
+        togglePwBtn.textContent = showing ? 'Lihat' : 'Sembunyi';
+        togglePwBtn.setAttribute('aria-pressed', String(!showing));
+        togglePwBtn.setAttribute('aria-label', showing ? 'Tampilkan password' : 'Sembunyikan password');
+      });
+    }
 
     if (!form) return;
 
@@ -65,10 +148,9 @@
           alertBox.textContent = data.message || 'Login gagal. Periksa username dan password.';
           alertBox.style.display = 'block';
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Login';
+          submitBtn.textContent = 'Masuk';
         }
       } catch (err) {
-        // Fallback ke submit standar jika terjadi gangguan jaringan
         form.submit();
       }
     });

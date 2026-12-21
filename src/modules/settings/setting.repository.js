@@ -29,10 +29,14 @@ class SettingRepository {
     }
   }
 
-  async getAuditLogs({ action = null, entityType = null, startDate = null, endDate = null, page = 1, limit = 25 } = {}) {
+  async getAuditLogs({ action = null, entityType = null, startDate = null, endDate = null, storeId = null, page = 1, limit = 25 } = {}) {
     let where = 'WHERE 1=1';
     const params = [];
 
+    if (storeId) {
+      where += ' AND l.store_id = ?';
+      params.push(storeId);
+    }
     if (action) {
       where += ' AND l.action = ?';
       params.push(action);
@@ -55,9 +59,10 @@ class SettingRepository {
     const offset = (page - 1) * limit;
 
     const [rows] = await pool.query(
-      `SELECT l.*, u.name as user_name, u.role as user_role
+      `SELECT l.*, u.name as user_name, u.role as user_role, st.name as store_name
        FROM activity_logs l
        LEFT JOIN users u ON u.id = l.user_id
+       LEFT JOIN stores st ON st.id = l.store_id
        ${where}
        ORDER BY l.created_at DESC
        LIMIT ? OFFSET ?`,

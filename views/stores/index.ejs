@@ -1,0 +1,105 @@
+<div class="page-header">
+  <div>
+    <h1><%- icon('shop') %> Kelola Toko / Cabang</h1>
+    <p>Atur profil, prefix faktur, dan status operasional setiap cabang toko.</p>
+  </div>
+  <div>
+    <a href="/stores/create" class="btn btn-primary"><%- icon('plus') %> Tambah Toko</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem">
+  <div class="card-body">
+    <form action="/stores" method="GET" class="filter-form">
+      <div class="filter-row" style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap">
+        <div class="form-group" style="margin-bottom:0;flex:1;min-width:200px">
+          <label for="storeSearch" style="font-size:0.8rem;margin-bottom:0.25rem">Cari Nama / Kode Toko</label>
+          <input type="text" id="storeSearch" name="search" class="form-control" placeholder="Contoh: Cabang Timur atau CBG2" value="<%= filters.search || '' %>">
+        </div>
+        <div class="form-group" style="margin-bottom:0;width:160px">
+          <label for="storeStatus" style="font-size:0.8rem;margin-bottom:0.25rem">Status</label>
+          <select id="storeStatus" name="status" class="form-control">
+            <option value="">Semua Status</option>
+            <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Aktif</option>
+            <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>Nonaktif</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:0.5rem">
+          <button type="submit" class="btn btn-primary">Filter</button>
+          <a href="/stores" class="btn btn-secondary">Reset</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <% if (storeList && storeList.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Kode</th>
+            <th>Nama Toko</th>
+            <th>Alamat / Telepon</th>
+            <th>Prefix Faktur</th>
+            <th>Status</th>
+            <th style="text-align:center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% storeList.forEach((st, idx) => { %>
+          <tr>
+            <td><%= idx + 1 %></td>
+            <td><code><%= st.code %></code></td>
+            <td>
+              <strong><%= st.name %></strong>
+              <% if (Number(activeStoreId) === Number(st.id)) { %>
+                <span class="branch-badge" style="margin-left:0.35rem">Aktif Dipilih</span>
+              <% } %>
+            </td>
+            <td>
+              <small><%= st.address || '-' %></small>
+              <% if (st.phone) { %>
+                <br><small class="text-muted"><%= st.phone %></small>
+              <% } %>
+            </td>
+            <td><code><%= st.invoice_prefix || 'INV' %></code></td>
+            <td>
+              <% if (st.is_active) { %>
+                <span class="badge badge-success">Aktif</span>
+              <% } else { %>
+                <span class="badge badge-danger">Nonaktif</span>
+              <% } %>
+            </td>
+            <td style="text-align:center">
+              <div style="display:inline-flex;gap:0.35rem;flex-wrap:wrap;justify-content:center">
+                <% if (st.is_active) { %>
+                  <form action="/stores/switch" method="POST" style="display:inline;margin:0">
+                    <input type="hidden" name="store_id" value="<%= st.id %>">
+                    <button type="submit" class="btn btn-sm btn-secondary">Masuk</button>
+                  </form>
+                <% } %>
+                <a href="/stores/<%= st.id %>/edit" class="btn btn-sm btn-secondary"><%- icon('edit') %> Edit</a>
+                <form action="/stores/<%= st.id %>/toggle-status" method="POST" style="display:inline;margin:0"
+                  onsubmit="return confirm('Yakin ingin <%= st.is_active ? 'menonaktifkan' : 'mengaktifkan' %> toko <%= st.name %>?');">
+                  <button type="submit" class="btn btn-sm <%= st.is_active ? 'btn-danger' : 'btn-success' %>">
+                    <%= st.is_active ? 'Nonaktifkan' : 'Aktifkan' %>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } else { %>
+      <p class="text-muted" style="text-align:center;padding:2rem">
+        Belum ada data toko. <a href="/stores/create">Tambah toko pertama</a>.
+      </p>
+    <% } %>
+  </div>
+</div>

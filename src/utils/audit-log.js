@@ -8,13 +8,14 @@ const pool = require('../config/database');
  * @param {string|number|null} entityId - Target entity ID
  * @param {string} description - Human-readable details
  * @param {string|null} ipAddress - Client IP address
+ * @param {number|null} storeId - Store ID related to the activity
  */
-async function logActivity(userId, action, entityType, entityId = null, description = null, ipAddress = null) {
+async function logActivity(userId, action, entityType, entityId = null, description = null, ipAddress = null, storeId = null) {
   try {
     await pool.execute(
-      `INSERT INTO activity_logs (user_id, action, entity_type, entity_id, description, ip_address, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, NOW())`,
-      [userId || null, action, entityType, entityId ? String(entityId) : null, description || null, ipAddress || null]
+      `INSERT INTO activity_logs (user_id, store_id, action, entity_type, entity_id, description, ip_address, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, NOW())`,
+      [userId || null, storeId ? parseInt(storeId, 10) : null, action, entityType, entityId ? String(entityId) : null, description || null, ipAddress || null]
     );
   } catch (err) {
     // Non-blocking log failure

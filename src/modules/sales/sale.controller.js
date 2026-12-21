@@ -1,14 +1,16 @@
 const pool = require('../../config/database');
 const saleService = require('./sale.service');
 const shiftService = require('../shifts/shift.service');
+const storeRepository = require('../stores/store.repository');
+const { assertRecordStore } = require('../../middlewares/store.middleware');
 
 class SaleController {
   // GET /pos - POS Interface
   async posPage(req, res, next) {
     try {
-      const openShift = await shiftService.getOpenShift(req.session.user.id);
+      const openShift = await shiftService.getOpenShift(req.session.user.id, req.storeId);
       if (!openShift) {
-        req.session.error_msg = 'Anda harus membuka shift terlebih dahulu.';
+        req.session.error_msg = 'Anda harus membuka shift di toko ini terlebih dahulu.';
         return res.redirect('/shifts/open');
       }
       res.render('cashier/pos', { title: 'Kasir / POS', shift: openShift, layout: 'layouts/main' });
@@ -18,9 +20,9 @@ class SaleController {
   // POST /api/sales/checkout - Checkout
   async checkout(req, res) {
     try {
-      const openShift = await shiftService.getOpenShift(req.session.user.id);
+      const openShift = await shiftService.getOpenShift(req.session.user.id, req.storeId);
       if (!openShift) {
-        return res.status(422).json({ success: false, message: 'Tidak ada shift terbuka.' });
+        return res.status(422).json({ success: false, message: 'Tidak ada shift terbuka di toko ini.' });
       }
 
       // Parse items
@@ -47,6 +49,7 @@ class SaleController {
   async apiDetail(req, res) {
     try {
       const sale = await saleService.getById(req.params.id);
+      assertRecordStore(sale, req);
       res.json({ success: true, data: sale });
     } catch (err) {
       res.status(err.statusCode || 500).json({ success: false, message: err.message });
@@ -62,6 +65,7 @@ class SaleController {
 
       const result = await saleService.getAll({
         userId: targetUserId,
+        storeId: req.storeId,
         status: status || null,
         search: search || '',
         startDate: start_date || null,
@@ -72,7 +76,10 @@ class SaleController {
 
       let cashiers = [];
       if (isAdmin) {
-        const [userRows] = await pool.execute('SELECT id, name FROM users ORDER BY name ASC');
+        const userSql = req.storeId
+          ? 'SELECT id, name FROM users WHERE store_id = ? OR role = "admin" ORDER BY name ASC'
+          : 'SELECT id, name FROM users ORDER BY name ASC';
+        const [userRows] = await pool.execute(userSql, req.storeId ? [req.storeId] : []);
         cashiers = userRows;
       }
 
@@ -91,6 +98,7 @@ class SaleController {
   async transactionDetail(req, res, next) {
     try {
       const sale = await saleService.getById(req.params.id);
+      assertRecordStore(sale, req);
       const isOwner = req.session.user.id === sale.user_id;
       const isAdmin = req.session.user.role === 'admin';
 
@@ -142,8 +150,21 @@ class SaleController {
   async receipt(req, res, next) {
     try {
       const sale = await saleService.getById(req.params.id);
+      assertRecordStore(sale, req);
       const settingService = require('../settings/setting.service');
-      const settings = await settingService.getSettings();
+      const [globalSettings, store] = await Promise.all([
+        settingService.getSettings(),
+        sale.store_id ? storeRepository.findById(sale.store_id) : null,
+      ]);
+      const settings = {
+        ...globalSettings,
+        ...(store ? {
+          store_name: store.name,
+          store_address: store.address || globalSettings.store_address,
+          store_phone: store.phone || globalSettings.store_phone,
+          receipt_footer: store.receipt_footer || globalSettings.receipt_footer,
+        } : {}),
+      };
       res.render('cashier/receipt', { title: `Struk ${sale.invoice_number}`, sale, settings, layout: false });
     } catch (err) { next(err); }
   }

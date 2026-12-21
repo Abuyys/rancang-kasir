@@ -1,6 +1,7 @@
 const barcodeService = require('./barcode.service');
 const barcodeRepo = require('./barcode.repository');
 const settingRepo = require('../settings/setting.repository');
+const { assertRecordStore } = require('../../middlewares/store.middleware');
 
 class BarcodeController {
   /**
@@ -10,7 +11,7 @@ class BarcodeController {
   async apiSearch(req, res) {
     try {
       const code = req.params.code;
-      const product = await barcodeService.searchByBarcodeForPos(code);
+      const product = await barcodeService.searchByBarcodeForPos(code, req.storeId);
       return res.json({
         success: true,
         data: {
@@ -39,7 +40,7 @@ class BarcodeController {
    */
   async apiNextInternalBarcode(req, res) {
     try {
-      const data = await barcodeService.previewNextInternalBarcode();
+      const data = await barcodeService.previewNextInternalBarcode(req.storeId);
       return res.json({ success: true, data });
     } catch (err) {
       return res.status(err.statusCode || 500).json({ success: false, message: err.message });
@@ -79,7 +80,8 @@ class BarcodeController {
     try {
       const result = await barcodeService.generateBulkBarcodes(
         req.session?.user?.id,
-        req.ip
+        req.ip,
+        req.storeId
       );
       return res.json({
         success: true,
@@ -138,6 +140,7 @@ class BarcodeController {
       if (!product) {
         return res.status(404).json({ success: false, message: 'Produk tidak ditemukan.' });
       }
+      assertRecordStore(product, req);
 
       if (!product.barcode) {
         return res.status(404).json({ success: false, message: 'Produk belum memiliki barcode.' });
@@ -222,22 +225,27 @@ class BarcodeController {
       let products = [];
       if (hasExplicitQuery && rawIds !== 'all') {
         if (ids.length > 0) {
-          products = await barcodeService.getProductsForLabelPrint(ids);
+          products = await barcodeService.getProductsForLabelPrint(ids, req.storeId);
         }
       } else {
         // Default when visiting /labels/print directly (e.g. from sidebar) or with ids=all:
         // Load all active products that have a barcode
-        products = await barcodeService.getAllProductsWithBarcode();
+        products = await barcodeService.getAllProductsWithBarcode(req.storeId);
       }
 
       // Filter only products that have barcode
       const validProducts = products.filter(p => p.barcode && p.barcode.trim() !== '');
 
-      const [allStoreProducts, categories, settings] = await Promise.all([
-        barcodeRepo.findAllForPicker(),
+      const [allStoreProducts, categories, globalSettings] = await Promise.all([
+        barcodeRepo.findAllForPicker(req.storeId),
         barcodeRepo.findAllCategories(),
         settingRepo.getAll(),
       ]);
+
+      const settings = {
+        ...globalSettings,
+        ...(req.activeStore ? { store_name: req.activeStore.name } : {}),
+      };
 
       const totalStoreProductsWithBarcode = allStoreProducts.filter(p => p.barcode && p.barcode.trim() !== '').length;
 

@@ -13,7 +13,7 @@
     box-sizing: border-box;
     overflow-x: hidden;
     font-family: inherit;
-    color: #0f172a;
+    color: #14201a;
   }
 
   /* --- Top Header & Action Bar --- */
@@ -29,7 +29,7 @@
   .rpt-title-box h1 {
     font-size: 1.45rem;
     font-weight: 800;
-    color: #0f172a;
+    color: #14201a;
     letter-spacing: -0.025em;
     margin: 0 0 0.25rem 0;
     display: flex;
@@ -78,15 +78,15 @@
   }
 
   .btn-rpt-primary {
-    background: #2563eb;
+    background: #15803d;
     color: #ffffff !important;
-    border-color: #1d4ed8;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2);
+    border-color: #166534;
+    box-shadow: 0 1px 3px rgba(21, 128, 61, 0.2);
   }
   .btn-rpt-primary:hover {
-    background: #1d4ed8;
+    background: #166534;
     transform: translateY(-1px);
-    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 3px 8px rgba(21, 128, 61, 0.28);
   }
 
   .btn-rpt-outline {
@@ -96,9 +96,9 @@
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
   .btn-rpt-outline:hover {
-    background: #f8fafc;
+    background: #f6f7f5;
     border-color: #94a3b8;
-    color: #0f172a !important;
+    color: #14201a !important;
   }
 
   .btn-rpt-danger {
@@ -159,14 +159,14 @@
     padding: 0.35rem 0.6rem;
     font-size: 0.8rem;
     font-weight: 600;
-    color: #1e293b;
+    color: #14201a;
     outline: none;
     transition: all 0.15s;
   }
   .rpt-input-date:focus {
     background: #ffffff;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    border-color: #15803d;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
   }
 
   .rpt-presets {
@@ -190,18 +190,19 @@
   }
   .rpt-preset-chip:hover {
     background: #e2e8f0;
-    color: #0f172a;
+    color: #14201a;
     border-color: #cbd5e1;
   }
   .rpt-preset-chip.active {
-    background: #2563eb;
+    background: #15803d;
     color: #ffffff;
-    border-color: #1d4ed8;
+    border-color: #166534;
   }
 
   /* --- Executive P&L Financial Strip --- */
   .rpt-pnl-strip {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    background: #13281d;
+    border: 1px solid #1e3b2b;
     border-radius: 12px;
     padding: 0.85rem 1.25rem;
     color: #ffffff;
@@ -210,7 +211,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 1rem;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 4px 14px rgba(19, 40, 29, 0.16);
   }
 
   .rpt-pnl-item {
@@ -308,7 +309,7 @@
     height: 3px;
   }
 
-  .kpi-accent-blue::before { background: #2563eb; }
+  .kpi-accent-blue::before { background: #15803d; }
   .kpi-accent-green::before { background: #10b981; }
   .kpi-accent-rose::before { background: #f43f5e; }
   .kpi-accent-purple::before { background: #8b5cf6; }
@@ -403,7 +404,7 @@
   .rpt-card-header h2 {
     font-size: 0.95rem;
     font-weight: 800;
-    color: #0f172a;
+    color: #14201a;
     letter-spacing: -0.015em;
     margin: 0;
     display: flex;
@@ -448,7 +449,7 @@
     padding: 0.6rem 0.85rem;
     border-bottom: 1px solid #f1f5f9;
     vertical-align: middle;
-    color: #1e293b;
+    color: #14201a;
   }
 
   .rpt-table tbody tr:hover {
@@ -469,7 +470,7 @@
     font-weight: 700;
   }
 
-  .rpt-pill-blue { background: #eff6ff; color: #1d4ed8; }
+  .rpt-pill-blue { background: #ecfdf3; color: #166534; }
   .rpt-pill-emerald { background: #ecfdf5; color: #047857; }
   .rpt-pill-rose { background: #fff1f2; color: #be123c; }
   .rpt-pill-amber { background: #fffbeb; color: #b45309; }
@@ -528,13 +529,13 @@
     border-radius: 6px;
     padding: 0.25rem 0.55rem;
     font-size: 0.75rem;
-    color: #1e293b;
+    color: #14201a;
     outline: none;
     width: 170px;
   }
   .rpt-table-search:focus {
     background: #ffffff;
-    border-color: #2563eb;
+    border-color: #15803d;
   }
 
   /* --- Print Mode Optimizations --- */
@@ -563,8 +564,8 @@
       border: 1px solid #cbd5e1 !important;
     }
     .rpt-pnl-strip {
-      background: #f8fafc !important;
-      color: #0f172a !important;
+      background: #f6f7f5 !important;
+      color: #14201a !important;
     }
     .rpt-pnl-label, .rpt-pnl-divider {
       color: #475569 !important;
@@ -614,51 +615,51 @@
 
   /* --- Reports Dark Mode Overrides --- */
   html[data-theme="dark"] .rpt-title-box h1 {
-    color: #f8fafc;
+    color: #edf2ee;
   }
   html[data-theme="dark"] .rpt-card {
-    background: #151e32;
-    border-color: #243049;
+    background: #141e19;
+    border-color: #24352c;
   }
   html[data-theme="dark"] .rpt-card-header {
-    background: #151e32;
-    border-bottom-color: #243049;
+    background: #141e19;
+    border-bottom-color: #24352c;
   }
   html[data-theme="dark"] .rpt-card-header h2 {
-    color: #f8fafc;
+    color: #edf2ee;
   }
   html[data-theme="dark"] .rpt-filter-card {
-    background: #151e32;
-    border-color: #243049;
+    background: #141e19;
+    border-color: #24352c;
   }
   html[data-theme="dark"] .rpt-input-group label {
-    color: #94a3b8;
+    color: #9bb0a3;
   }
   html[data-theme="dark"] .rpt-input-date {
-    background: #0b1120;
-    border-color: #334155;
-    color: #f8fafc;
+    background: #0d1411;
+    border-color: #2d4237;
+    color: #edf2ee;
   }
   html[data-theme="dark"] .rpt-preset-chip {
-    background: #0b1120;
-    border-color: #334155;
-    color: #cbd5e1;
+    background: #0d1411;
+    border-color: #2d4237;
+    color: #d6e2da;
   }
   html[data-theme="dark"] .rpt-preset-chip:hover {
-    background: #1e293b;
-    color: #ffffff;
-    border-color: #475569;
+    background: #192620;
+    color: #edf2ee;
+    border-color: #3d5749;
   }
   html[data-theme="dark"] .rpt-kpi-card {
-    background: #151e32;
-    border-color: #243049;
+    background: #141e19;
+    border-color: #24352c;
   }
   html[data-theme="dark"] .rpt-kpi-top .rpt-kpi-title {
-    color: #94a3b8;
+    color: #9bb0a3;
   }
   html[data-theme="dark"] .rpt-kpi-sub {
-    border-top-color: #243049;
-    color: #94a3b8;
+    border-top-color: #24352c;
+    color: #9bb0a3;
   }
   html[data-theme="dark"] .rpt-kpi-card.hero-kpi {
     background: #052e16;
@@ -669,44 +670,44 @@
     border-color: #9f1239;
   }
   html[data-theme="dark"] .rpt-table th {
-    background: #111a2d;
-    color: #94a3b8;
-    border-bottom-color: #243049;
+    background: #101914;
+    color: #9bb0a3;
+    border-bottom-color: #24352c;
   }
   html[data-theme="dark"] .rpt-table td {
-    border-bottom-color: #1e293b;
-    color: #f8fafc;
+    border-bottom-color: #192620;
+    color: #edf2ee;
   }
   html[data-theme="dark"] .rpt-table tbody tr:hover {
-    background: #1a253a;
+    background: #192620;
   }
   html[data-theme="dark"] .rpt-table-search {
-    background: #0b1120;
-    border-color: #334155;
-    color: #f8fafc;
+    background: #0d1411;
+    border-color: #2d4237;
+    color: #edf2ee;
   }
   html[data-theme="dark"] .btn-rpt-outline {
-    background: #151e32;
-    border-color: #334155;
-    color: #f1f5f9 !important;
+    background: #141e19;
+    border-color: #2d4237;
+    color: #edf2ee !important;
   }
   html[data-theme="dark"] .btn-rpt-outline:hover {
-    background: #1e293b;
-    border-color: #475569;
+    background: #192620;
+    border-color: #3d5749;
   }
   html[data-theme="dark"] .rpt-period-badge {
-    background: #1e293b;
-    color: #cbd5e1;
+    background: #192620;
+    color: #d6e2da;
   }
   html[data-theme="dark"] .rank-normal {
-    background: #0b1120;
-    color: #94a3b8;
+    background: #0d1411;
+    color: #9bb0a3;
   }
   html[data-theme="dark"] .rpt-bar-track {
-    background: #243049;
+    background: #24352c;
   }
   html[data-theme="dark"] .rpt-empty-state {
-    color: #64748b;
+    color: #9bb0a3;
   }
 </style>
 
@@ -714,12 +715,15 @@
   <!-- Top Header Bar -->
   <div class="rpt-header">
     <div class="rpt-title-box">
-      <h1>📈 Laporan Bisnis & Keuangan</h1>
+      <h1><%- icon('report') %> Laporan Bisnis & Keuangan</h1>
       <div class="rpt-title-sub">
+        <span class="rpt-period-badge">
+          <%- icon('shop') %> <%= (typeof activeStore !== 'undefined' && activeStore) ? activeStore.name : 'Semua Toko' %>
+        </span>
         <span>Rentang Analisis:</span>
         <span class="rpt-period-badge">
-          📅 <%= new Date(dates.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) %> 
-          &nbsp;—&nbsp; 
+          <%- icon('calendar') %> <%= new Date(dates.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) %> 
+          &nbsp;s/d&nbsp; 
           <%= new Date(dates.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) %>
         </span>
       </div>
@@ -728,16 +732,16 @@
     <!-- Export & Print Actions -->
     <div class="rpt-actions">
       <button onclick="window.print()" class="btn-rpt btn-rpt-outline" title="Cetak atau simpan format PDF">
-        🖨️ Cetak / PDF
+        <%- icon('print') %> Cetak / PDF
       </button>
       <a href="/reports/export/sales-csv?start_date=<%= dates.startDate %>&end_date=<%= dates.endDate %>" class="btn-rpt btn-rpt-primary" title="Download spreadsheet penjualan">
-        📥 CSV Penjualan
+        <%- icon('download') %> CSV Penjualan
       </a>
       <a href="/reports/export/expenses-csv?start_date=<%= dates.startDate %>&end_date=<%= dates.endDate %>" class="btn-rpt btn-rpt-danger" title="Download data pengeluaran operasional">
-        💸 CSV Beban Toko
+        <%- icon('expense') %> CSV Beban Toko
       </a>
       <a href="/reports/export/products-csv" class="btn-rpt btn-rpt-outline" title="Download stok & master produk">
-        📦 CSV Katalog
+        <%- icon('box') %> CSV Katalog
       </a>
     </div>
   </div>
@@ -757,7 +761,7 @@
         </div>
 
         <button type="submit" class="btn-rpt btn-rpt-primary" style="padding:0.35rem 0.75rem">
-          🔍 Terapkan Filter
+          <%- icon('search') %> Terapkan Filter
         </button>
       </form>
 
@@ -787,9 +791,9 @@
   <div class="rpt-pnl-strip">
     <div class="rpt-pnl-item">
       <div class="rpt-pnl-label">
-        <span>💰 1. Omzet Bersih</span>
+        <span><%- icon('money') %> 1. Omzet Bersih</span>
       </div>
-      <div class="rpt-pnl-val" style="color:#60a5fa">
+      <div class="rpt-pnl-val" style="color:#7dd3fc">
         Rp <%= new Intl.NumberFormat('id-ID').format(netSales) %>
       </div>
     </div>
@@ -798,7 +802,7 @@
 
     <div class="rpt-pnl-item">
       <div class="rpt-pnl-label">
-        <span>📦 Beban Pokok (HPP)</span>
+        <span><%- icon('box') %> Beban Pokok (HPP)</span>
       </div>
       <div class="rpt-pnl-val" style="color:#cbd5e1">
         Rp <%= new Intl.NumberFormat('id-ID').format(Math.max(0, netSales - grossProfit)) %>
@@ -809,7 +813,7 @@
 
     <div class="rpt-pnl-item">
       <div class="rpt-pnl-label">
-        <span>📈 2. Laba Kotor</span>
+        <span><%- icon('trend') %> 2. Laba Kotor</span>
       </div>
       <div class="rpt-pnl-val" style="color:#34d399">
         Rp <%= new Intl.NumberFormat('id-ID').format(grossProfit) %>
@@ -820,7 +824,7 @@
 
     <div class="rpt-pnl-item">
       <div class="rpt-pnl-label">
-        <span>💸 3. Beban Toko</span>
+        <span><%- icon('expense') %> 3. Beban Toko</span>
       </div>
       <div class="rpt-pnl-val" style="color:#fb7185">
         Rp <%= new Intl.NumberFormat('id-ID').format(totalExpenses) %>
@@ -831,7 +835,7 @@
 
     <div class="rpt-pnl-item">
       <div class="rpt-pnl-label">
-        <span>💎 4. Laba Bersih Akhir</span>
+        <span><%- icon('wallet') %> 4. Laba Bersih Akhir</span>
         <% if (isProfitable) { %>
           <span class="rpt-pnl-badge-pos">SURPLUS</span>
         <% } else { %>
@@ -853,9 +857,9 @@
     <div class="rpt-kpi-card kpi-accent-blue">
       <div class="rpt-kpi-top">
         <span class="rpt-kpi-title">Omzet Bersih</span>
-        <div class="rpt-kpi-icon" style="background:#eff6ff;color:#2563eb">💰</div>
+        <div class="rpt-kpi-icon" style="background:var(--primary-soft);color:var(--primary-text)"><%- icon('money') %></div>
       </div>
-      <div class="rpt-kpi-val" style="color:#2563eb">
+      <div class="rpt-kpi-val" style="color:var(--primary-text)">
         Rp <%= new Intl.NumberFormat('id-ID').format(summary.adjustedNetSales) %>
       </div>
       <div class="rpt-kpi-sub">
@@ -868,7 +872,7 @@
     <div class="rpt-kpi-card kpi-accent-green">
       <div class="rpt-kpi-top">
         <span class="rpt-kpi-title">Laba Kotor</span>
-        <div class="rpt-kpi-icon" style="background:#ecfdf5;color:#10b981">📈</div>
+        <div class="rpt-kpi-icon" style="background:#ecfdf5;color:#10b981"><%- icon('trend') %></div>
       </div>
       <div class="rpt-kpi-val" style="color:#10b981">
         Rp <%= new Intl.NumberFormat('id-ID').format(summary.grossProfit) %>
@@ -885,7 +889,7 @@
     <div class="rpt-kpi-card kpi-accent-rose">
       <div class="rpt-kpi-top">
         <span class="rpt-kpi-title">Beban Toko</span>
-        <div class="rpt-kpi-icon" style="background:#fff1f2;color:#f43f5e">💸</div>
+        <div class="rpt-kpi-icon" style="background:#fff1f2;color:#f43f5e"><%- icon('expense') %></div>
       </div>
       <div class="rpt-kpi-val" style="color:#e11d48">
         Rp <%= new Intl.NumberFormat('id-ID').format(summary.totalExpenses || 0) %>
@@ -902,8 +906,8 @@
         <span class="rpt-kpi-title" style="color:<%= isProfitable ? '#15803d' : '#be123c' %>">
           Laba Bersih
         </span>
-        <div class="rpt-kpi-icon" style="background:<%= isProfitable ? '#dcfce7' : '#fee2e2' %>">
-          <%= isProfitable ? '💎' : '⚠️' %>
+        <div class="rpt-kpi-icon" style="background:<%= isProfitable ? '#dcfce7' : '#fee2e2' %>;color:<%= isProfitable ? '#15803d' : '#dc2626' %>">
+          <%- isProfitable ? icon('wallet') : icon('alert') %>
         </div>
       </div>
       <div class="rpt-kpi-val" style="color:<%= isProfitable ? '#15803d' : '#e11d48' %>">
@@ -921,7 +925,7 @@
     <div class="rpt-kpi-card kpi-accent-slate">
       <div class="rpt-kpi-top">
         <span class="rpt-kpi-title">Total Transaksi</span>
-        <div class="rpt-kpi-icon" style="background:#f1f5f9;color:#475569">🧾</div>
+        <div class="rpt-kpi-icon" style="background:#f1f5f9;color:#475569"><%- icon('receipt') %></div>
       </div>
       <div class="rpt-kpi-val" style="color:var(--text-main)">
         <%= summary.transactionCount %>
@@ -938,7 +942,7 @@
     <div class="rpt-kpi-card kpi-accent-amber">
       <div class="rpt-kpi-top">
         <span class="rpt-kpi-title">Faktur Masuk</span>
-        <div class="rpt-kpi-icon" style="background:#fffbeb;color:#f59e0b">🚚</div>
+        <div class="rpt-kpi-icon" style="background:#fffbeb;color:#f59e0b"><%- icon('truck') %></div>
       </div>
       <div class="rpt-kpi-val" style="color:#d97706">
         Rp <%= new Intl.NumberFormat('id-ID').format(summary.totalPurchases || 0) %>
@@ -953,7 +957,7 @@
     <div class="rpt-kpi-card kpi-accent-rose">
       <div class="rpt-kpi-top">
         <span class="rpt-kpi-title">Retur Pelanggan</span>
-        <div class="rpt-kpi-icon" style="background:#fee2e2;color:#dc2626">↩️</div>
+        <div class="rpt-kpi-icon" style="background:#fee2e2;color:#dc2626"><%- icon('return') %></div>
       </div>
       <div class="rpt-kpi-val" style="color:#dc2626">
         Rp <%= new Intl.NumberFormat('id-ID').format(summary.totalRefund || 0) %>
@@ -970,7 +974,7 @@
     <!-- Alokasi Beban per Kategori -->
     <div class="rpt-card">
       <div class="rpt-card-header">
-        <h2>💸 Alokasi Beban Biaya per Kategori</h2>
+        <h2><%- icon('expense') %> Alokasi Beban Biaya per Kategori</h2>
         <a href="/expenses" class="btn-rpt btn-rpt-outline" style="font-size:0.725rem;padding:0.25rem 0.55rem">
           Kelola Beban →
         </a>
@@ -1016,7 +1020,7 @@
           </div>
         <% } else { %>
           <div class="rpt-empty-state">
-            <span>✨</span>
+            <span><%- icon('clipboard') %></span>
             <p>Tidak ada catatan beban pengeluaran operasional pada periode ini.</p>
           </div>
         <% } %>
@@ -1026,7 +1030,7 @@
     <!-- Riwayat Pengeluaran Terakhir -->
     <div class="rpt-card">
       <div class="rpt-card-header">
-        <h2>📋 Riwayat Pengeluaran Operasional</h2>
+        <h2><%- icon('clipboard') %> Riwayat Pengeluaran Operasional</h2>
         <a href="/reports/export/expenses-csv?start_date=<%= dates.startDate %>&end_date=<%= dates.endDate %>" class="btn-rpt btn-rpt-outline" style="font-size:0.725rem;padding:0.25rem 0.55rem">
           Unduh CSV
         </a>
@@ -1067,7 +1071,7 @@
           </div>
         <% } else { %>
           <div class="rpt-empty-state">
-            <span>📋</span>
+            <span><%- icon('clipboard') %></span>
             <p>Belum ada rincian pengeluaran pada rentang waktu ini.</p>
           </div>
         <% } %>
@@ -1080,7 +1084,7 @@
     <!-- Kinerja Kasir -->
     <div class="rpt-card">
       <div class="rpt-card-header">
-        <h2>👤 Kinerja Penjualan per Kasir</h2>
+        <h2><%- icon('user') %> Kinerja Penjualan per Kasir</h2>
         <span class="rpt-pill rpt-pill-blue"><%= cashiers ? cashiers.length : 0 %> Petugas</span>
       </div>
       <div class="rpt-card-body">
@@ -1111,7 +1115,7 @@
                     <td style="text-align:center;font-weight:700;color:#475569">
                       <%= c.transaction_count %>
                     </td>
-                    <td style="text-align:right;font-weight:800;color:#2563eb">
+                    <td style="text-align:right;font-weight:800;color:var(--primary-text)">
                       Rp <%= new Intl.NumberFormat('id-ID').format(c.total_sales) %>
                     </td>
                     <td style="text-align:right;color:#64748b;font-size:0.75rem">
@@ -1124,7 +1128,7 @@
           </div>
         <% } else { %>
           <div class="rpt-empty-state">
-            <span>👤</span>
+            <span><%- icon('user') %></span>
             <p>Tidak ada transaksi kasir pada rentang tanggal ini.</p>
           </div>
         <% } %>
@@ -1134,7 +1138,7 @@
     <!-- Pembelian dari Supplier -->
     <div class="rpt-card">
       <div class="rpt-card-header">
-        <h2>🚚 Penerimaan Stok dari Supplier</h2>
+        <h2><%- icon('truck') %> Penerimaan Stok dari Supplier</h2>
         <span class="rpt-pill rpt-pill-amber"><%= purchases ? purchases.length : 0 %> Faktur</span>
       </div>
       <div class="rpt-card-body">
@@ -1158,7 +1162,7 @@
                       </span>
                     </td>
                     <td>
-                      <strong style="color:#1e293b"><%= p.supplier_name || '-' %></strong>
+                      <strong style="color:var(--text-main)"><%= p.supplier_name || '-' %></strong>
                     </td>
                     <td style="white-space:nowrap;color:#64748b;font-size:0.75rem">
                       <%= new Date(p.received_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) %>
@@ -1173,7 +1177,7 @@
           </div>
         <% } else { %>
           <div class="rpt-empty-state">
-            <span>🚚</span>
+            <span><%- icon('truck') %></span>
             <p>Tidak ada penerimaan barang supplier pada periode ini.</p>
           </div>
         <% } %>
@@ -1185,7 +1189,7 @@
   <div class="rpt-card">
     <div class="rpt-card-header">
       <div style="display:flex;align-items:center;gap:0.6rem">
-        <h2>🏆 Kinerja Produk & Estimasi Laba Kotor (Top 20)</h2>
+        <h2><%- icon('trophy') %> Kinerja Produk & Estimasi Laba Kotor (Top 20)</h2>
         <span class="rpt-pill rpt-pill-emerald">Katalog Terlaris</span>
       </div>
       <input type="text" id="productSearchInput" class="rpt-table-search" placeholder="Cari nama / SKU..." onkeyup="filterProductTable()">
@@ -1246,7 +1250,7 @@
         </div>
       <% } else { %>
         <div class="rpt-empty-state">
-          <span>📦</span>
+          <span><%- icon('box') %></span>
           <p>Belum ada penjualan produk pada rentang tanggal yang dipilih.</p>
         </div>
       <% } %>
@@ -1257,7 +1261,7 @@
   <% if (returns && returns.length > 0) { %>
     <div class="rpt-card">
       <div class="rpt-card-header">
-        <h2>↩️ Riwayat Pengembalian & Retur Barang</h2>
+        <h2><%- icon('return') %> Riwayat Pengembalian & Retur Barang</h2>
         <span class="rpt-pill rpt-pill-rose"><%= returns.length %> Pengajuan</span>
       </div>
       <div class="rpt-card-body">

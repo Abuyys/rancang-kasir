@@ -6,7 +6,7 @@ class InventoryController {
     try {
       const { search, low_stock, page } = req.query;
       const result = await inventoryService.getStockSummary({
-        search, lowStock: low_stock === '1', page: parseInt(page) || 1, limit: 30,
+        search, lowStock: low_stock === '1', storeId: req.storeId, page: parseInt(page) || 1, limit: 30,
       });
       res.render('inventory/index', {
         title: 'Persediaan', stocks: result.data,
@@ -20,7 +20,7 @@ class InventoryController {
     try {
       const { product_id, type, page } = req.query;
       const result = await inventoryService.getMovements({
-        productId: product_id || null, movementType: type || null,
+        productId: product_id || null, movementType: type || null, storeId: req.storeId,
         page: parseInt(page) || 1, limit: 30,
       });
       res.render('inventory/movements', {
@@ -33,7 +33,7 @@ class InventoryController {
 
   async adjustmentForm(req, res, next) {
     try {
-      const productsResult = await productService.getAll({ isActive: true, limit: 1000 });
+      const productsResult = await productService.getAll({ isActive: true, storeId: req.storeId, limit: 1000 });
       res.render('inventory/adjustment', {
         title: 'Penyesuaian Stok', products: productsResult.data,
       });
@@ -43,6 +43,7 @@ class InventoryController {
   async createAdjustment(req, res, next) {
     try {
       const result = await inventoryService.createAdjustment({
+        store_id: req.storeId,
         product_id: req.body.product_id,
         type: req.body.type,
         quantity: req.body.quantity,
@@ -62,7 +63,7 @@ class InventoryController {
     try {
       const { search, low_stock, page, limit } = req.query;
       const result = await inventoryService.getStockSummary({
-        search, lowStock: low_stock === '1',
+        search, lowStock: low_stock === '1', storeId: req.storeId,
         page: parseInt(page) || 1, limit: parseInt(limit) || 30,
       });
       res.json({ success: true, data: result });
@@ -73,7 +74,7 @@ class InventoryController {
     try {
       const { product_id, type, page, limit } = req.query;
       const result = await inventoryService.getMovements({
-        productId: product_id || null, movementType: type || null,
+        productId: product_id || null, movementType: type || null, storeId: req.storeId,
         page: parseInt(page) || 1, limit: parseInt(limit) || 30,
       });
       res.json({ success: true, data: result });
@@ -83,7 +84,7 @@ class InventoryController {
   async apiCreateAdjustment(req, res) {
     try {
       const result = await inventoryService.createAdjustment({
-        ...req.body, user_id: req.session.user.id,
+        ...req.body, store_id: req.storeId, user_id: req.session.user.id,
       });
       res.json({ success: true, message: 'Stok berhasil disesuaikan.', data: result });
     } catch (err) {

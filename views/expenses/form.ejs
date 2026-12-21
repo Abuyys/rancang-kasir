@@ -11,7 +11,7 @@
 
   .form-header-banner {
     padding: 1.5rem 2rem;
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    background-color: #13281d;
     color: #ffffff;
   }
 
@@ -60,33 +60,32 @@
   }
 
   .category-preset-chip:hover {
-    background: #eff6ff;
-    border-color: #93c5fd;
-    color: #2563eb;
-    transform: translateY(-1px);
+    background: var(--primary-soft);
+    border-color: #86efac;
+    color: var(--primary-text);
   }
 
   .category-preset-chip.active {
-    background: #eff6ff;
-    border-color: #2563eb;
-    color: #1d4ed8;
-    box-shadow: 0 0 0 1px #2563eb;
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    box-shadow: 0 0 0 1px var(--primary);
   }
 
   /* Currency Input Group (Flexbox prevents overlapping) */
   .currency-input-group {
     display: flex;
     align-items: stretch;
-    border: 2px solid #cbd5e1;
+    border: 2px solid var(--border-strong);
     border-radius: 10px;
-    background: #ffffff;
+    background: var(--bg-card);
     overflow: hidden;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
 
   .currency-input-group:focus-within {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.16);
   }
 
   .currency-prefix-addon {
@@ -156,8 +155,8 @@
   }
 
   .quick-add-btn:hover {
-    background: #2563eb;
-    border-color: #2563eb;
+    background: var(--primary);
+    border-color: var(--primary);
     color: #ffffff;
   }
 
@@ -172,43 +171,43 @@
 
   /* --- Expense Form Dark Mode Overrides --- */
   html[data-theme="dark"] .form-container-card {
-    background: #151e32;
-    border-color: #243049;
+    background: #141e19;
+    border-color: #24352c;
   }
   html[data-theme="dark"] .category-preset-chip {
-    background: #0b1120;
-    border-color: #334155;
-    color: #cbd5e1;
+    background: #0d1411;
+    border-color: #2d4237;
+    color: #d6e2da;
   }
   html[data-theme="dark"] .category-preset-chip:hover {
-    background: #1e293b;
-    color: #ffffff;
-    border-color: #475569;
+    background: #192620;
+    color: #edf2ee;
+    border-color: #3d5749;
   }
   html[data-theme="dark"] .currency-input-group {
-    background: #0b1120;
-    border-color: #334155;
+    background: #0d1411;
+    border-color: #2d4237;
   }
   html[data-theme="dark"] .currency-prefix-addon {
-    background: #111a2d;
-    border-right-color: #334155;
-    color: #94a3b8;
+    background: #192620;
+    border-right-color: #2d4237;
+    color: #9bb0a3;
   }
   html[data-theme="dark"] .currency-input-group input.currency-input-field {
-    color: #f8fafc !important;
+    color: #edf2ee !important;
   }
   html[data-theme="dark"] .nominal-preview-badge {
-    background: #0b1120;
-    border-color: #243049;
-    color: #94a3b8;
+    background: #0d1411;
+    border-color: #24352c;
+    color: #9bb0a3;
   }
   html[data-theme="dark"] .quick-add-btn {
-    background: #0b1120;
-    border-color: #334155;
-    color: #cbd5e1;
+    background: #0d1411;
+    border-color: #2d4237;
+    color: #d6e2da;
   }
   html[data-theme="dark"] .form-button-row {
-    border-top-color: #243049;
+    border-top-color: #24352c;
   }
 </style>
 
@@ -247,15 +246,15 @@
         
         <!-- Quick Clickable Category Chips -->
         <div class="category-chips-grid">
-          <button type="button" class="category-preset-chip" data-cat="Listrik & Air">⚡ Listrik & Air</button>
-          <button type="button" class="category-preset-chip" data-cat="Internet & Telepon">🌐 Internet & WiFi</button>
-          <button type="button" class="category-preset-chip" data-cat="Perlengkapan Toko & Plastik">🛍️ Kantong Plastik/Kresek</button>
-          <button type="button" class="category-preset-chip" data-cat="Kertas Struk & Thermal">🖨️ Kertas Thermal</button>
-          <button type="button" class="category-preset-chip" data-cat="Kebersihan">🧹 Alat Kebersihan</button>
-          <button type="button" class="category-preset-chip" data-cat="Konsumsi Karyawan">☕ Konsumsi Karyawan</button>
-          <button type="button" class="category-preset-chip" data-cat="Perawatan & Servis AC/Peralatan">🔧 Servis AC/Chiller</button>
-          <button type="button" class="category-preset-chip" data-cat="Sewa & Keamanan">🛡️ Keamanan & Retribusi</button>
-          <button type="button" class="category-preset-chip" data-cat="Lain-lain">📦 Lain-lain</button>
+          <button type="button" class="category-preset-chip" data-cat="Listrik & Air"><%- icon('bolt') %> Listrik & Air</button>
+          <button type="button" class="category-preset-chip" data-cat="Internet & Telepon"><%- icon('globe') %> Internet & WiFi</button>
+          <button type="button" class="category-preset-chip" data-cat="Perlengkapan Toko & Plastik"><%- icon('bag') %> Kantong Plastik/Kresek</button>
+          <button type="button" class="category-preset-chip" data-cat="Kertas Struk & Thermal"><%- icon('print') %> Kertas Thermal</button>
+          <button type="button" class="category-preset-chip" data-cat="Kebersihan"><%- icon('broom') %> Alat Kebersihan</button>
+          <button type="button" class="category-preset-chip" data-cat="Konsumsi Karyawan"><%- icon('coffee') %> Konsumsi Karyawan</button>
+          <button type="button" class="category-preset-chip" data-cat="Perawatan & Servis AC/Peralatan"><%- icon('wrench') %> Servis AC/Chiller</button>
+          <button type="button" class="category-preset-chip" data-cat="Sewa & Keamanan"><%- icon('security') %> Keamanan & Retribusi</button>
+          <button type="button" class="category-preset-chip" data-cat="Lain-lain"><%- icon('box') %> Lain-lain</button>
         </div>
 
         <datalist id="categoryList">

@@ -1,10 +1,14 @@
 const pool = require('../../config/database');
 
 class ReturnRepository {
-  async findAll({ userId = null, status = null, search = '', page = 1, limit = 20 } = {}) {
+  async findAll({ userId = null, storeId = null, status = null, search = '', page = 1, limit = 20 } = {}) {
     let where = 'WHERE 1=1';
     const params = [];
 
+    if (storeId) {
+      where += ' AND r.store_id = ?';
+      params.push(storeId);
+    }
     if (userId) {
       where += ' AND r.user_id = ?';
       params.push(userId);
@@ -29,11 +33,12 @@ class ReturnRepository {
     const offset = (page - 1) * limit;
 
     const [rows] = await pool.query(
-      `SELECT r.*, s.invoice_number, u.name as requester_name, ab.name as approver_name
+      `SELECT r.*, s.invoice_number, u.name as requester_name, ab.name as approver_name, st.name as store_name
        FROM returns r
        LEFT JOIN sales s ON s.id = r.sale_id
        LEFT JOIN users u ON u.id = r.user_id
        LEFT JOIN users ab ON ab.id = r.approved_by
+       LEFT JOIN stores st ON st.id = r.store_id
        ${where}
        ORDER BY r.created_at DESC
        LIMIT ? OFFSET ?`,
@@ -46,11 +51,12 @@ class ReturnRepository {
   async findById(id) {
     const [rows] = await pool.execute(
       `SELECT r.*, s.invoice_number, s.total as sale_total, s.created_at as sale_date,
-              u.name as requester_name, ab.name as approver_name
+              u.name as requester_name, ab.name as approver_name, st.name as store_name
        FROM returns r
        LEFT JOIN sales s ON s.id = r.sale_id
        LEFT JOIN users u ON u.id = r.user_id
        LEFT JOIN users ab ON ab.id = r.approved_by
+       LEFT JOIN stores st ON st.id = r.store_id
        WHERE r.id = ?`,
       [id]
     );
@@ -90,9 +96,10 @@ class ReturnRepository {
 
   async createReturn(conn, data) {
     const [result] = await conn.execute(
-      `INSERT INTO returns (return_number, sale_id, user_id, approved_by, total_refund, reason, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
+      `INSERT INTO returns (store_id, return_number, sale_id, user_id, approved_by, total_refund, reason, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
       [
+        data.store_id,
         data.return_number,
         data.sale_id,
         data.user_id,

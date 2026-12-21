@@ -1,0 +1,65 @@
+<div class="page-header">
+  <div>
+    <a href="/stores" class="btn btn-secondary btn-sm" style="margin-bottom:0.5rem;display:inline-block">← Kembali ke Daftar Toko</a>
+    <h1><%- store ? icon('edit') + ' Edit Toko / Cabang' : icon('plus') + ' Tambah Toko Baru' %></h1>
+  </div>
+</div>
+
+<div class="card" style="max-width:600px">
+  <div class="card-body">
+    <form action="<%= store ? `/stores/${store.id}` : '/stores' %>" method="POST">
+      <div class="form-group">
+        <label for="name">Nama Toko / Cabang <span style="color:red">*</span></label>
+        <input type="text" id="name" name="name" class="form-control" required maxlength="150"
+          placeholder="Contoh: BarikLana Cabang Barat" value="<%= store ? store.name : '' %>" autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="code">Kode Toko <span style="color:red">*</span></label>
+        <input type="text" id="code" name="code" class="form-control" required minlength="2" maxlength="20"
+          pattern="[A-Za-z0-9_-]+" placeholder="Contoh: BRK-BARAT" value="<%= store ? store.code : '' %>">
+        <small class="text-muted">2–20 karakter (huruf, angka, <code>-</code>, <code>_</code>). Harus unik antar cabang.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="invoice_prefix">Prefix Nomor Faktur</label>
+        <input type="text" id="invoice_prefix" name="invoice_prefix" class="form-control" maxlength="20"
+          pattern="[A-Za-z0-9_-]+" style="max-width:220px" placeholder="INV" value="<%= store ? (store.invoice_prefix || 'INV') : 'INV' %>">
+        <small class="text-muted">Format otomatis unik per cabang: <code>PREFIX-ID-YYYYMMDD-0001</code>.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Nomor Telepon / WhatsApp</label>
+        <input type="text" id="phone" name="phone" class="form-control" maxlength="40"
+          placeholder="Contoh: 081234567890" value="<%= store ? (store.phone || '') : '' %>">
+      </div>
+
+      <div class="form-group">
+        <label for="address">Alamat Cabang</label>
+        <textarea id="address" name="address" class="form-control" rows="2"
+          placeholder="Jl. ..."><%= store ? (store.address || '') : '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="receipt_footer">Pesan Footer Struk</label>
+        <textarea id="receipt_footer" name="receipt_footer" class="form-control" rows="2" maxlength="255"
+          placeholder="Terima kasih sudah berbelanja di cabang ini!"><%= store ? (store.receipt_footer || '') : '' %></textarea>
+      </div>
+
+      <% if (store) { %>
+      <div class="form-group">
+        <label for="is_active">Status Toko</label>
+        <select id="is_active" name="is_active" class="form-control">
+          <option value="1" <%= store.is_active ? 'selected' : '' %>>Aktif</option>
+          <option value="0" <%= !store.is_active ? 'selected' : '' %>>Nonaktif</option>
+        </select>
+      </div>
+      <% } %>
+
+      <div class="form-actions" style="margin-top:1.5rem">
+        <button type="submit" class="btn btn-primary"><%- icon('save') %> <%= store ? 'Simpan Perubahan' : 'Buat Toko' %></button>
+        <a href="/stores" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>

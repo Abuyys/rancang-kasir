@@ -1,5 +1,6 @@
 const productService = require('./product.service');
 const categoryService = require('../categories/category.service');
+const { assertRecordStore } = require('../../middlewares/store.middleware');
 
 class ProductController {
   async index(req, res, next) {
@@ -11,6 +12,7 @@ class ProductController {
         categoryId: category_id || null,
         isActive,
         barcodeStatus: barcode_status || null,
+        storeId: req.storeId,
         page: parseInt(page) || 1,
         limit: 20,
       });
@@ -34,7 +36,7 @@ class ProductController {
 
   async create(req, res, next) {
     try {
-      await productService.create(req.body, req.session?.user?.id, req.ip);
+      await productService.create(req.body, req.session?.user?.id, req.ip, req.storeId);
       req.session.success_msg = 'Produk berhasil ditambahkan.';
       return res.redirect('/products');
     } catch (err) {
@@ -49,6 +51,7 @@ class ProductController {
   async detail(req, res, next) {
     try {
       const product = await productService.getById(req.params.id);
+      assertRecordStore(product, req);
       res.render('products/detail', { title: product.name, product });
     } catch (err) { next(err); }
   }
@@ -56,6 +59,7 @@ class ProductController {
   async editForm(req, res, next) {
     try {
       const product = await productService.getById(req.params.id);
+      assertRecordStore(product, req);
       const categories = await categoryService.getAllActive();
       res.render('products/form', { title: 'Edit Produk', product, categories });
     } catch (err) { next(err); }
@@ -92,6 +96,7 @@ class ProductController {
       const isActive = status === 'active' ? true : status === 'inactive' ? false : null;
       const result = await productService.getAll({
         search, categoryId: category_id || null, isActive,
+        storeId: req.storeId,
         page: parseInt(page) || 1, limit: parseInt(limit) || 20,
       });
       res.json({ success: true, data: result });
@@ -101,6 +106,7 @@ class ProductController {
   async apiDetail(req, res) {
     try {
       const product = await productService.getById(req.params.id);
+      assertRecordStore(product, req);
       res.json({ success: true, data: product });
     } catch (err) {
       res.status(err.statusCode || 500).json({ success: false, message: err.message });
@@ -109,7 +115,7 @@ class ProductController {
 
   async apiCreate(req, res) {
     try {
-      const product = await productService.create(req.body);
+      const product = await productService.create(req.body, req.session?.user?.id, req.ip, req.storeId);
       res.status(201).json({ success: true, message: 'Produk berhasil ditambahkan.', data: product });
     } catch (err) {
       res.status(err.statusCode || 500).json({ success: false, message: err.message });
@@ -118,7 +124,7 @@ class ProductController {
 
   async apiUpdate(req, res) {
     try {
-      const product = await productService.update(req.params.id, req.body);
+      const product = await productService.update(req.params.id, req.body, req.session?.user?.id, req.ip);
       res.json({ success: true, message: 'Produk berhasil diperbarui.', data: product });
     } catch (err) {
       res.status(err.statusCode || 500).json({ success: false, message: err.message });
@@ -136,7 +142,7 @@ class ProductController {
 
   async apiSearchBarcode(req, res) {
     try {
-      const product = await productService.getByBarcode(req.params.code);
+      const product = await productService.getByBarcode(req.params.code, req.storeId);
       res.json({ success: true, data: product });
     } catch (err) {
       res.status(err.statusCode || 500).json({ success: false, message: err.message });

@@ -1,7 +1,7 @@
 <div class="page-header">
-  <h1>🧾 Riwayat Transaksi</h1>
+  <h1><%- icon('receipt') %> Riwayat Transaksi</h1>
   <div>
-    <a href="/pos" class="btn btn-primary">🛒 Buka Kasir / POS</a>
+    <a href="/pos" class="btn btn-primary"><%- icon('cart') %> Buka Kasir / POS</a>
   </div>
 </div>
 
@@ -78,9 +78,12 @@
           <tr>
             <td><%= (pagination.page - 1) * 20 + idx + 1 %></td>
             <td>
-              <a href="/transactions/<%= s.id %>" style="font-weight:700;color:#2563eb;text-decoration:none">
+              <a href="/transactions/<%= s.id %>" style="font-weight:700;color:var(--primary-text);text-decoration:none">
                 <%= s.invoice_number %>
               </a>
+              <% if (typeof isAllStores !== 'undefined' && isAllStores && s.store_name) { %>
+                <br><span class="branch-badge" style="margin-top:0.2rem"><%= s.store_name %></span>
+              <% } %>
             </td>
             <td><small><%= new Date(s.created_at).toLocaleString('id-ID') %></small></td>
             <td><%= s.cashier_name || '-' %></td>
@@ -88,7 +91,7 @@
               Rp <%= new Intl.NumberFormat('id-ID').format(s.total) %>
             </td>
             <td>
-              <span class="badge" style="background:#e2e8f0;color:#1e293b;text-transform:uppercase">
+              <span class="badge" style="background:var(--bg-subtle);color:var(--text-main);border:1px solid var(--border-color);text-transform:uppercase">
                 <%= s.payment_method %>
               </span>
             </td>
@@ -105,7 +108,7 @@
             </td>
             <td style="text-align:center">
               <a href="/transactions/<%= s.id %>" class="btn btn-sm btn-secondary" title="Detail">Detail</a>
-              <button onclick="window.open('/transactions/<%= s.id %>/receipt', '_blank', 'width=400,height=600')" class="btn btn-sm btn-secondary" title="Cetak Ulang Struk">🖨️ Struk</button>
+              <button onclick="window.open('/transactions/<%= s.id %>/receipt', '_blank', 'width=400,height=600')" class="btn btn-sm btn-secondary" title="Cetak Ulang Struk"><%- icon('print') %> Struk</button>
             </td>
           </tr>
           <% }); %>

@@ -35,10 +35,13 @@ class SaleService {
         throw Object.assign(new Error('Shift tidak ditemukan atau sudah ditutup. Buka shift terlebih dahulu.'), { statusCode: 422 });
       }
 
-      // 2. Generate invoice number
-      const invoiceNumber = await generateInvoiceNumber(pool);
+      const shift = shiftRows[0];
+      const storeId = Number(shift.store_id);
 
-      // 3. Process each item - validate stock with row locking
+      // 2. Generate invoice number scoped to shift's store
+      const invoiceNumber = await generateInvoiceNumber(conn, storeId);
+
+      // 3. Process each item - validate store ownership and stock with row locking
       let subtotal = 0;
       const saleItems = [];
 
@@ -48,13 +51,13 @@ class SaleService {
           throw Object.assign(new Error('Kuantitas tidak valid.'), { statusCode: 422 });
         }
 
-        // Lock product row - prevent concurrent overselling
+        // Lock product row scoped to shift's store - prevent cross-store sales & overselling
         const [productRows] = await conn.execute(
-          'SELECT * FROM products WHERE id = ? AND is_active = TRUE FOR UPDATE',
-          [item.product_id]
+          'SELECT * FROM products WHERE id = ? AND store_id = ? AND is_active = TRUE FOR UPDATE',
+          [item.product_id, storeId]
         );
         if (productRows.length === 0) {
-          throw Object.assign(new Error(`Produk ID ${item.product_id} tidak ditemukan atau nonaktif.`), { statusCode: 422 });
+          throw Object.assign(new Error(`Produk ID ${item.product_id} tidak ditemukan di toko ini atau nonaktif.`), { statusCode: 422 });
         }
 
         const product = productRows[0];
@@ -88,9 +91,9 @@ class SaleService {
 
         // Record stock movement
         await conn.execute(
-          `INSERT INTO stock_movements (product_id, user_id, movement_type, quantity_change, stock_before, stock_after, reference_type, reference_id, note, created_at)
-           VALUES (?, ?, 'sale', ?, ?, ?, 'sale', NULL, ?, NOW())`,
-          [product.id, userId, -qty, stockBefore, stockAfter, `Penjualan ${invoiceNumber}`]
+          `INSERT INTO stock_movements (store_id, product_id, user_id, movement_type, quantity_change, stock_before, stock_after, reference_type, reference_id, note, created_at)
+           VALUES (?, ?, ?, 'sale', ?, ?, ?, 'sale', NULL, ?, NOW())`,
+          [storeId, product.id, userId, -qty, stockBefore, stockAfter, `Penjualan ${invoiceNumber}`]
         );
       }
 
@@ -126,6 +129,7 @@ class SaleService {
 
       // 6. Create sale record
       const saleId = await saleRepository.createSale(conn, {
+        store_id: storeId,
         invoice_number: invoiceNumber,
         user_id: userId,
         shift_id: shiftId,
@@ -211,10 +215,10 @@ class SaleService {
       for (const item of items) {
         const qty = parseFloat(item.quantity);
 
-        // Lock product row
+        // Lock product row scoped to sale's store
         const [productRows] = await conn.execute(
-          'SELECT * FROM products WHERE id = ? FOR UPDATE',
-          [item.product_id]
+          'SELECT * FROM products WHERE id = ? AND store_id = ? FOR UPDATE',
+          [item.product_id, sale.store_id]
         );
 
         if (productRows.length > 0) {
@@ -227,9 +231,9 @@ class SaleService {
 
           // Record stock movement
           await conn.execute(
-            `INSERT INTO stock_movements (product_id, user_id, movement_type, quantity_change, stock_before, stock_after, reference_type, reference_id, note, created_at)
-             VALUES (?, ?, 'cancellation', ?, ?, ?, 'sale', ?, ?, NOW())`,
-            [product.id, userId, qty, stockBefore, stockAfter, sale.id, `Pembatalan ${sale.invoice_number}: ${reason.trim()}`]
+            `INSERT INTO stock_movements (store_id, product_id, user_id, movement_type, quantity_change, stock_before, stock_after, reference_type, reference_id, note, created_at)
+             VALUES (?, ?, ?, 'cancellation', ?, ?, ?, 'sale', ?, ?, NOW())`,
+            [sale.store_id, product.id, userId, qty, stockBefore, stockAfter, sale.id, `Pembatalan ${sale.invoice_number}: ${reason.trim()}`]
           );
         }
       }

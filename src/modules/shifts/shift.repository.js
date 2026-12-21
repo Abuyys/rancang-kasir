@@ -1,9 +1,10 @@
 const pool = require('../../config/database');
 
 class ShiftRepository {
-  async findAll({ userId = null, status = null, page = 1, limit = 20 } = {}) {
+  async findAll({ userId = null, storeId = null, status = null, page = 1, limit = 20 } = {}) {
     let where = 'WHERE 1=1';
     const params = [];
+    if (storeId) { where += ' AND cs.store_id = ?'; params.push(storeId); }
     if (userId) { where += ' AND cs.user_id = ?'; params.push(userId); }
     if (status) { where += ' AND cs.status = ?'; params.push(status); }
 
@@ -12,7 +13,13 @@ class ShiftRepository {
     const offset = (page - 1) * limit;
 
     const [rows] = await pool.query(
-      `SELECT cs.*, u.name as user_name FROM cashier_shifts cs LEFT JOIN users u ON u.id = cs.user_id ${where} ORDER BY cs.opened_at DESC LIMIT ? OFFSET ?`,
+      `SELECT cs.*, u.name as user_name, st.name as store_name
+       FROM cashier_shifts cs
+       LEFT JOIN users u ON u.id = cs.user_id
+       LEFT JOIN stores st ON st.id = cs.store_id
+       ${where}
+       ORDER BY cs.opened_at DESC
+       LIMIT ? OFFSET ?`,
       [...params, parseInt(limit), parseInt(offset)]
     );
     return { data: rows, total, page, limit, totalPages: Math.ceil(total / limit) };
@@ -20,22 +27,33 @@ class ShiftRepository {
 
   async findById(id) {
     const [rows] = await pool.execute(
-      'SELECT cs.*, u.name as user_name FROM cashier_shifts cs LEFT JOIN users u ON u.id = cs.user_id WHERE cs.id = ?', [id]
+      `SELECT cs.*, u.name as user_name, st.name as store_name
+       FROM cashier_shifts cs
+       LEFT JOIN users u ON u.id = cs.user_id
+       LEFT JOIN stores st ON st.id = cs.store_id
+       WHERE cs.id = ?`, [id]
     );
     return rows.length > 0 ? rows[0] : null;
   }
 
-  async findOpenShift(userId) {
-    const [rows] = await pool.execute(
-      'SELECT * FROM cashier_shifts WHERE user_id = ? AND status = "open"', [userId]
-    );
+  async findOpenShift(userId, storeId = null) {
+    let sql = `SELECT cs.*, st.name as store_name
+       FROM cashier_shifts cs
+       LEFT JOIN stores st ON st.id = cs.store_id
+       WHERE cs.user_id = ? AND cs.status = "open"`;
+    const params = [userId];
+    if (storeId) {
+      sql += ' AND cs.store_id = ?';
+      params.push(storeId);
+    }
+    const [rows] = await pool.execute(sql, params);
     return rows.length > 0 ? rows[0] : null;
   }
 
   async create(data) {
     const [result] = await pool.execute(
-      'INSERT INTO cashier_shifts (user_id, opening_cash, opened_at, status) VALUES (?, ?, NOW(), "open")',
-      [data.user_id, data.opening_cash]
+      'INSERT INTO cashier_shifts (store_id, user_id, opening_cash, opened_at, status) VALUES (?, ?, ?, NOW(), "open")',
+      [data.store_id, data.user_id, data.opening_cash]
     );
     return result.insertId;
   }

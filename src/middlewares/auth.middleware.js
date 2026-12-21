@@ -4,6 +4,17 @@
  */
 function requireAuth(req, res, next) {
   if (req.session && req.session.user) {
+    // Force logout cashier if assigned store was deactivated or removed after login
+    if (req.session.user.role !== 'admin' && req.storeInactive) {
+      delete req.session.user;
+      delete req.session.activeStoreId;
+      const msg = 'Toko Anda sedang nonaktif atau belum diatur. Hubungi admin.';
+      if (req.path.startsWith('/api/')) {
+        return res.status(403).json({ success: false, message: msg });
+      }
+      req.session.error_msg = msg;
+      return res.redirect('/auth/login');
+    }
     return next();
   }
 
@@ -26,6 +37,11 @@ function requireAuth(req, res, next) {
  */
 function redirectIfAuth(req, res, next) {
   if (req.session && req.session.user) {
+    if (req.session.user.role !== 'admin' && req.storeInactive) {
+      delete req.session.user;
+      delete req.session.activeStoreId;
+      return next();
+    }
     return res.redirect('/dashboard');
   }
   return next();

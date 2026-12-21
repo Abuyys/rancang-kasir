@@ -21,13 +21,17 @@ class AuthController {
       // Authenticate
       const user = await authService.login(username, password);
 
-      // Save to session
-      req.session.user = {
+      const sessionUser = {
         id: user.id,
         name: user.name,
         username: user.username,
         role: user.role,
+        store_id: user.store_id || null,
+        store_name: user.store_name || null,
       };
+
+      // Save to session
+      req.session.user = sessionUser;
 
       // Regenerate session ID for security (prevent session fixation)
       req.session.regenerate(function(err) {
@@ -36,12 +40,8 @@ class AuthController {
         }
 
         // Re-save user to new session after regeneration
-        req.session.user = {
-          id: user.id,
-          name: user.name,
-          username: user.username,
-          role: user.role,
-        };
+        req.session.user = sessionUser;
+        req.session.activeStoreId = null;
 
         req.session.save(function(err) {
           if (err) {

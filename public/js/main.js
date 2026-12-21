@@ -14,10 +14,10 @@ window.Toast = (function () {
   }
 
   const icons = {
-    success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
-    error:   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-    warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-    info:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    success: () => (window.icon ? window.icon('confirm') : ''),
+    error:   () => (window.icon ? window.icon('error') : ''),
+    warning: () => (window.icon ? window.icon('alert') : ''),
+    info:    () => (window.icon ? window.icon('document') : ''),
   };
 
   const titles = { success: 'Berhasil', error: 'Gagal', warning: 'Perhatian', info: 'Info' };
@@ -30,12 +30,12 @@ window.Toast = (function () {
     toast.className = `toast toast-${type}`;
     toast.setAttribute('role', 'alert');
     toast.innerHTML = `
-      <div class="toast-icon">${icons[type] || icons.info}</div>
+      <div class="toast-icon">${(icons[type] || icons.info)()}</div>
       <div class="toast-content">
         ${title ? `<div class="toast-title">${title}</div>` : ''}
         <div class="toast-msg">${message}</div>
       </div>
-      <button class="toast-close" aria-label="Tutup">✕</button>
+      <button class="toast-close" aria-label="Tutup">${window.icon ? window.icon('close') : '&times;'}</button>
       <div class="toast-progress" style="animation-duration:${duration}ms"></div>
     `;
 
@@ -95,13 +95,18 @@ document.addEventListener('DOMContentLoaded', () => {
   function openMobileSidebar() {
     if (sidebar) sidebar.classList.add('sidebar-mobile-open');
     if (sidebarBackdrop) sidebarBackdrop.classList.add('active');
+    if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'true');
     document.body.classList.add('no-scroll');
+    if (sidebarCloseBtn) sidebarCloseBtn.focus();
   }
 
   function closeMobileSidebar() {
+    const wasOpen = sidebar && sidebar.classList.contains('sidebar-mobile-open');
     if (sidebar) sidebar.classList.remove('sidebar-mobile-open');
     if (sidebarBackdrop) sidebarBackdrop.classList.remove('active');
+    if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('no-scroll');
+    if (wasOpen && sidebarToggle) sidebarToggle.focus();
   }
 
   function toggleSidebar() {
@@ -111,8 +116,9 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         openMobileSidebar();
       }
-    } else {
-      if (sidebar) sidebar.classList.toggle('sidebar-collapsed');
+    } else if (sidebar) {
+      const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+      if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
     }
   }
 
@@ -147,8 +153,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const currentPath = window.location.pathname;
   const navLinks = document.querySelectorAll('.nav-link');
   navLinks.forEach(link => {
-    if (link.getAttribute('href') === currentPath) {
+    const href = link.getAttribute('href');
+    const isExact = href === currentPath;
+    const isSub = href !== '/dashboard' && currentPath.startsWith(href + '/');
+    if (isExact || isSub) {
       link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
     }
     link.addEventListener('click', () => {
       if (isMobile()) {
@@ -212,23 +222,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // Theme Switcher (Dark / Light Mode)
   // =========================
   const themeToggleBtn = document.getElementById('themeToggleBtn');
-  const themeBtnText = document.getElementById('themeBtnText');
 
   function updateThemeUI(theme) {
-    if (!themeBtnText) return;
-    if (theme === 'dark') {
-      themeBtnText.textContent = 'Light Mode';
-      if (themeToggleBtn) {
-        themeToggleBtn.setAttribute('title', 'Ubah ke Mode Terang (Alt + T)');
-        themeToggleBtn.setAttribute('aria-label', 'Ubah ke Mode Terang');
-      }
-    } else {
-      themeBtnText.textContent = 'Dark Mode';
-      if (themeToggleBtn) {
-        themeToggleBtn.setAttribute('title', 'Ubah ke Mode Gelap (Alt + T)');
-        themeToggleBtn.setAttribute('aria-label', 'Ubah ke Mode Gelap');
-      }
-    }
+    if (!themeToggleBtn) return;
+    const isDark = theme === 'dark';
+    themeToggleBtn.setAttribute('aria-checked', String(isDark));
+    const label = isDark ? 'Ubah ke Mode Terang' : 'Ubah ke Mode Gelap';
+    themeToggleBtn.setAttribute('title', `${label} (Alt + T)`);
+    themeToggleBtn.setAttribute('aria-label', label);
   }
 
   function toggleTheme() {
@@ -261,6 +262,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Listen to OS system theme changes if user hasn't explicitly saved a preference
   if (window.matchMedia) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('svg').forEach(s => {
+        if (typeof s.pauseAnimations === 'function') s.pauseAnimations();
+      });
+    }
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
       const savedTheme = localStorage.getItem('minipos_theme');
       if (!savedTheme) {

@@ -1,10 +1,14 @@
 const pool = require('../../config/database');
 
 class ProductRepository {
-  async findAll({ search = '', categoryId = null, isActive = null, barcodeStatus = null, page = 1, limit = 20 } = {}) {
+  async findAll({ search = '', categoryId = null, isActive = null, barcodeStatus = null, storeId = null, page = 1, limit = 20 } = {}) {
     let where = 'WHERE 1=1';
     const params = [];
 
+    if (storeId) {
+      where += ' AND p.store_id = ?';
+      params.push(storeId);
+    }
     if (search) {
       where += ' AND (p.name LIKE ? OR p.sku LIKE ? OR p.barcode LIKE ?)';
       params.push(`%${search}%`, `%${search}%`, `%${search}%`);
@@ -30,11 +34,12 @@ class ProductRepository {
 
     const offset = (page - 1) * limit;
     const [rows] = await pool.query(
-      `SELECT p.*, c.name as category_name 
-       FROM products p 
-       LEFT JOIN categories c ON c.id = p.category_id 
-       ${where} 
-       ORDER BY p.name ASC 
+      `SELECT p.*, c.name as category_name, s.name as store_name, s.code as store_code
+       FROM products p
+       LEFT JOIN categories c ON c.id = p.category_id
+       LEFT JOIN stores s ON s.id = p.store_id
+       ${where}
+       ORDER BY p.name ASC
        LIMIT ? OFFSET ?`,
       [...params, parseInt(limit), parseInt(offset)]
     );
@@ -44,37 +49,50 @@ class ProductRepository {
 
   async findById(id) {
     const [rows] = await pool.execute(
-      `SELECT p.*, c.name as category_name 
-       FROM products p 
-       LEFT JOIN categories c ON c.id = p.category_id 
+      `SELECT p.*, c.name as category_name, s.name as store_name, s.code as store_code
+       FROM products p
+       LEFT JOIN categories c ON c.id = p.category_id
+       LEFT JOIN stores s ON s.id = p.store_id
        WHERE p.id = ?`, [id]
     );
     return rows.length > 0 ? rows[0] : null;
   }
 
-  async findBySku(sku) {
-    const [rows] = await pool.execute('SELECT id, sku FROM products WHERE sku = ?', [sku]);
+  async findBySku(sku, storeId = null) {
+    let sql = 'SELECT id, sku, store_id FROM products WHERE sku = ?';
+    const params = [sku];
+    if (storeId) {
+      sql += ' AND store_id = ?';
+      params.push(storeId);
+    }
+    const [rows] = await pool.execute(sql, params);
     return rows.length > 0 ? rows[0] : null;
   }
 
-  async findByBarcode(barcode) {
-    const [rows] = await pool.execute(
-      `SELECT p.*, c.name as category_name 
-       FROM products p 
-       LEFT JOIN categories c ON c.id = p.category_id 
-       WHERE p.barcode = ?`, [barcode]
-    );
+  async findByBarcode(barcode, storeId = null) {
+    let sql = `SELECT p.*, c.name as category_name, s.name as store_name
+       FROM products p
+       LEFT JOIN categories c ON c.id = p.category_id
+       LEFT JOIN stores s ON s.id = p.store_id
+       WHERE p.barcode = ?`;
+    const params = [barcode];
+    if (storeId) {
+      sql += ' AND p.store_id = ?';
+      params.push(storeId);
+    }
+    const [rows] = await pool.execute(sql, params);
     return rows.length > 0 ? rows[0] : null;
   }
 
   async create(data) {
     const [result] = await pool.execute(
       `INSERT INTO products (
-        category_id, sku, barcode, barcode_type, barcode_source, barcode_generated_at,
+        store_id, category_id, sku, barcode, barcode_type, barcode_source, barcode_generated_at,
         name, unit, cost_price, selling_price, stock, min_stock, is_active
-      ) 
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        data.store_id,
         data.category_id,
         data.sku,
         data.barcode || null,

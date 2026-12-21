@@ -1,10 +1,14 @@
 const pool = require('../../config/database');
 
 class SaleRepository {
-  async findAll({ userId = null, status = null, search = '', startDate = null, endDate = null, page = 1, limit = 20 } = {}) {
+  async findAll({ userId = null, storeId = null, status = null, search = '', startDate = null, endDate = null, page = 1, limit = 20 } = {}) {
     let where = 'WHERE 1=1';
     const params = [];
 
+    if (storeId) {
+      where += ' AND s.store_id = ?';
+      params.push(storeId);
+    }
     if (userId) {
       where += ' AND s.user_id = ?';
       params.push(userId);
@@ -31,10 +35,11 @@ class SaleRepository {
     const offset = (page - 1) * limit;
 
     const [rows] = await pool.query(
-      `SELECT s.*, u.name as cashier_name, cb.name as cancelled_by_name
+      `SELECT s.*, u.name as cashier_name, cb.name as cancelled_by_name, st.name as store_name
        FROM sales s
        LEFT JOIN users u ON u.id = s.user_id
        LEFT JOIN users cb ON cb.id = s.cancelled_by
+       LEFT JOIN stores st ON st.id = s.store_id
        ${where}
        ORDER BY s.created_at DESC
        LIMIT ? OFFSET ?`,
@@ -47,10 +52,11 @@ class SaleRepository {
   async findById(id) {
     const isNumeric = !isNaN(id) && !isNaN(parseFloat(id));
     let query = `
-      SELECT s.*, u.name as cashier_name, cb.name as cancelled_by_name
+      SELECT s.*, u.name as cashier_name, cb.name as cancelled_by_name, st.name as store_name
       FROM sales s
       LEFT JOIN users u ON u.id = s.user_id
       LEFT JOIN users cb ON cb.id = s.cancelled_by
+      LEFT JOIN stores st ON st.id = s.store_id
       WHERE ${isNumeric ? 's.id = ? OR s.invoice_number = ?' : 's.invoice_number = ?'}
     `;
     const params = isNumeric ? [id, id] : [id];
@@ -81,9 +87,9 @@ class SaleRepository {
 
   async createSale(conn, data) {
     const [result] = await conn.execute(
-      `INSERT INTO sales (invoice_number, user_id, shift_id, subtotal, discount, tax, total, paid_amount, change_amount, payment_method, status, created_at)
-       VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'completed', NOW())`,
-      [data.invoice_number, data.user_id, data.shift_id, data.subtotal, data.discount, data.total, data.paid_amount, data.change_amount, data.payment_method]
+      `INSERT INTO sales (store_id, invoice_number, user_id, shift_id, subtotal, discount, tax, total, paid_amount, change_amount, payment_method, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'completed', NOW())`,
+      [data.store_id, data.invoice_number, data.user_id, data.shift_id, data.subtotal, data.discount, data.total, data.paid_amount, data.change_amount, data.payment_method]
     );
     return result.insertId;
   }

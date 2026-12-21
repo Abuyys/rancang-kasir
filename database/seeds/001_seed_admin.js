@@ -12,11 +12,24 @@ async function seedAdmin() {
   });
 
   try {
+    // Ensure at least one default store exists when running seed on a fresh multi-store DB
+    const [tables] = await connection.query("SHOW TABLES LIKE 'stores'");
+    if (tables.length > 0) {
+      const [stores] = await connection.query('SELECT id FROM stores LIMIT 1');
+      if (stores.length === 0) {
+        await connection.execute(
+          `INSERT INTO stores (name, code, address, phone, invoice_prefix, receipt_footer, is_active)
+           VALUES (?, ?, ?, ?, ?, ?, TRUE)`,
+          ['Toko Utama', 'UTAMA', 'Jl. Contoh No. 123', '08123456789', 'INV', 'Terima kasih atas kunjungan Anda!']
+        );
+      }
+    }
+
     const passwordHash = await bcrypt.hash('admin123', 10);
 
     await connection.execute(
-      `INSERT INTO users (name, username, password_hash, role, is_active)
-       VALUES (?, ?, ?, 'admin', TRUE)
+      `INSERT INTO users (name, username, password_hash, role, store_id, is_active)
+       VALUES (?, ?, ?, 'admin', NULL, TRUE)
        ON DUPLICATE KEY UPDATE name = VALUES(name)`,
       ['Administrator', 'admin', passwordHash]
     );

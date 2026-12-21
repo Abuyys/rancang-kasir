@@ -10,20 +10,25 @@ class ShiftService {
     return shift;
   }
 
-  async getOpenShift(userId) {
-    return await shiftRepository.findOpenShift(userId);
+  async getOpenShift(userId, storeId = null) {
+    return await shiftRepository.findOpenShift(userId, storeId);
   }
 
-  async openShift(userId, openingCash) {
+  async openShift(userId, openingCash, storeId) {
+    const resolvedStoreId = parseInt(storeId, 10);
+    if (!resolvedStoreId) {
+      throw Object.assign(new Error('Pilih toko spesifik terlebih dahulu sebelum membuka shift.'), { statusCode: 422 });
+    }
     const existingShift = await shiftRepository.findOpenShift(userId);
     if (existingShift) {
-      throw Object.assign(new Error('Anda sudah memiliki shift yang terbuka. Tutup shift terlebih dahulu.'), { statusCode: 422 });
+      const storeLabel = existingShift.store_name ? ` di ${existingShift.store_name}` : '';
+      throw Object.assign(new Error(`Anda sudah memiliki shift yang terbuka${storeLabel}. Tutup shift terlebih dahulu.`), { statusCode: 422 });
     }
     const cash = parseFloat(openingCash);
     if (isNaN(cash) || cash < 0) {
       throw Object.assign(new Error('Uang modal awal tidak valid.'), { statusCode: 422 });
     }
-    const id = await shiftRepository.create({ user_id: userId, opening_cash: cash });
+    const id = await shiftRepository.create({ store_id: resolvedStoreId, user_id: userId, opening_cash: cash });
     return await shiftRepository.findById(id);
   }
 

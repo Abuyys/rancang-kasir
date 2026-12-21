@@ -1,7 +1,11 @@
 const pool = require('../../config/database');
 
 class ReportRepository {
-  async getPeriodSummary(startDate, endDate) {
+  async getPeriodSummary(startDate, endDate, storeId = null) {
+    const sf = storeId ? ' AND store_id = ?' : '';
+    const ssf = storeId ? ' AND s.store_id = ?' : '';
+    const rangeParams = storeId ? [startDate, endDate, storeId] : [startDate, endDate];
+
     // 1. Sales & Transactions
     const [salesRows] = await pool.execute(
       `SELECT COALESCE(SUM(subtotal), 0) as gross_sales,
@@ -11,8 +15,8 @@ class ReportRepository {
        FROM sales
        WHERE status != 'cancelled'
          AND DATE(created_at) >= ?
-         AND DATE(created_at) <= ?`,
-      [startDate, endDate]
+         AND DATE(created_at) <= ?${sf}`,
+      rangeParams
     );
 
     // 2. Returns (Refunds)
@@ -22,8 +26,8 @@ class ReportRepository {
        FROM returns
        WHERE status = 'completed'
          AND DATE(created_at) >= ?
-         AND DATE(created_at) <= ?`,
-      [startDate, endDate]
+         AND DATE(created_at) <= ?${sf}`,
+      rangeParams
     );
 
     // 3. Gross Profit from sales items
@@ -33,19 +37,19 @@ class ReportRepository {
        JOIN sales s ON s.id = si.sale_id
        WHERE s.status != 'cancelled'
          AND DATE(s.created_at) >= ?
-         AND DATE(s.created_at) <= ?`,
-      [startDate, endDate]
+         AND DATE(s.created_at) <= ?${ssf}`,
+      rangeParams
     );
 
-    // 4. Purchases (Received) - Correct column is `total`, not `total_cost`
+    // 4. Purchases (Received)
     const [purchaseRows] = await pool.execute(
       `SELECT COALESCE(SUM(total), 0) as total_purchases,
               COUNT(*) as purchase_count
        FROM purchases
        WHERE status = 'received'
          AND DATE(received_at) >= ?
-         AND DATE(received_at) <= ?`,
-      [startDate, endDate]
+         AND DATE(received_at) <= ?${sf}`,
+      rangeParams
     );
 
     // 5. Operating Expenses
@@ -54,8 +58,8 @@ class ReportRepository {
               COUNT(*) as expense_count
        FROM expenses
        WHERE DATE(expense_date) >= ?
-         AND DATE(expense_date) <= ?`,
-      [startDate, endDate]
+         AND DATE(expense_date) <= ?${sf}`,
+      rangeParams
     );
 
     const grossSales = parseFloat(salesRows[0].gross_sales);
@@ -69,7 +73,7 @@ class ReportRepository {
     const purchaseCount = parseInt(purchaseRows[0].purchase_count);
     const totalExpenses = parseFloat(expenseRows[0].total_expenses);
     const expenseCount = parseInt(expenseRows[0].expense_count);
-    const netProfit = grossProfit - totalExpenses; // Laba Bersih = Laba Kotor - Beban Operasional
+    const netProfit = grossProfit - totalExpenses;
 
     return {
       grossSales,
@@ -89,7 +93,9 @@ class ReportRepository {
     };
   }
 
-  async getSalesByCashier(startDate, endDate) {
+  async getSalesByCashier(startDate, endDate, storeId = null) {
+    const sf = storeId ? ' AND s.store_id = ?' : '';
+    const params = storeId ? [startDate, endDate, storeId] : [startDate, endDate];
     const [rows] = await pool.execute(
       `SELECT u.id as user_id, u.name as cashier_name,
               COUNT(s.id) as transaction_count,
@@ -98,15 +104,17 @@ class ReportRepository {
        JOIN users u ON u.id = s.user_id
        WHERE s.status != 'cancelled'
          AND DATE(s.created_at) >= ?
-         AND DATE(s.created_at) <= ?
+         AND DATE(s.created_at) <= ?${sf}
        GROUP BY u.id, u.name
        ORDER BY total_sales DESC`,
-      [startDate, endDate]
+      params
     );
     return rows;
   }
 
-  async getProductPerformance(startDate, endDate, limit = 20) {
+  async getProductPerformance(startDate, endDate, limit = 20, storeId = null) {
+    const sf = storeId ? ' AND s.store_id = ?' : '';
+    const params = storeId ? [startDate, endDate, storeId, parseInt(limit)] : [startDate, endDate, parseInt(limit)];
     const [rows] = await pool.query(
       `SELECT si.product_id, si.product_name_snapshot as name, si.sku_snapshot as sku,
               SUM(si.quantity) as total_quantity_sold,
@@ -116,109 +124,130 @@ class ReportRepository {
        JOIN sales s ON s.id = si.sale_id
        WHERE s.status != 'cancelled'
          AND DATE(s.created_at) >= ?
-         AND DATE(s.created_at) <= ?
+         AND DATE(s.created_at) <= ?${sf}
        GROUP BY si.product_id, si.product_name_snapshot, si.sku_snapshot
        ORDER BY total_quantity_sold DESC
        LIMIT ?`,
-      [startDate, endDate, parseInt(limit)]
+      params
     );
     return rows;
   }
 
-  async getPurchasesSummary(startDate, endDate, limit = 20) {
-    // Correct columns are `p.supplier_invoice_number` and `p.total`
+  async getPurchasesSummary(startDate, endDate, limit = 20, storeId = null) {
+    const sf = storeId ? ' AND p.store_id = ?' : '';
+    const params = storeId ? [startDate, endDate, storeId, parseInt(limit)] : [startDate, endDate, parseInt(limit)];
     const [rows] = await pool.query(
-      `SELECT p.purchase_number, sup.name as supplier_name,
+      `SELECT p.purchase_number, sup.name as supplier_name, st.name as store_name,
               p.supplier_invoice_number as invoice_number, p.received_at, p.total
        FROM purchases p
        LEFT JOIN suppliers sup ON sup.id = p.supplier_id
+       LEFT JOIN stores st ON st.id = p.store_id
        WHERE p.status = 'received'
          AND DATE(p.received_at) >= ?
-         AND DATE(p.received_at) <= ?
+         AND DATE(p.received_at) <= ?${sf}
        ORDER BY p.received_at DESC
        LIMIT ?`,
-      [startDate, endDate, parseInt(limit)]
+      params
     );
     return rows;
   }
 
-  async getReturnsSummary(startDate, endDate, limit = 20) {
+  async getReturnsSummary(startDate, endDate, limit = 20, storeId = null) {
+    const sf = storeId ? ' AND r.store_id = ?' : '';
+    const params = storeId ? [startDate, endDate, storeId, parseInt(limit)] : [startDate, endDate, parseInt(limit)];
     const [rows] = await pool.query(
-      `SELECT r.return_number, s.invoice_number, u.name as requester_name,
+      `SELECT r.return_number, s.invoice_number, u.name as requester_name, st.name as store_name,
               r.total_refund, r.status, r.created_at, r.reason
        FROM returns r
        JOIN sales s ON s.id = r.sale_id
        LEFT JOIN users u ON u.id = r.user_id
+       LEFT JOIN stores st ON st.id = r.store_id
        WHERE DATE(r.created_at) >= ?
-         AND DATE(r.created_at) <= ?
+         AND DATE(r.created_at) <= ?${sf}
        ORDER BY r.created_at DESC
        LIMIT ?`,
-      [startDate, endDate, parseInt(limit)]
+      params
     );
     return rows;
   }
 
-  async getAllSalesForExport(startDate, endDate) {
+  async getAllSalesForExport(startDate, endDate, storeId = null) {
+    const sf = storeId ? ' AND s.store_id = ?' : '';
+    const params = storeId ? [startDate, endDate, storeId] : [startDate, endDate];
     const [rows] = await pool.execute(
-      `SELECT s.invoice_number, s.created_at, u.name as cashier_name,
+      `SELECT s.invoice_number, st.name as store_name, s.created_at, u.name as cashier_name,
               s.payment_method, s.subtotal, s.discount, s.total, s.status
        FROM sales s
        LEFT JOIN users u ON u.id = s.user_id
-       WHERE DATE(s.created_at) >= ? AND DATE(s.created_at) <= ?
+       LEFT JOIN stores st ON st.id = s.store_id
+       WHERE DATE(s.created_at) >= ? AND DATE(s.created_at) <= ?${sf}
        ORDER BY s.created_at DESC`,
-      [startDate, endDate]
+      params
     );
     return rows;
   }
 
-  async getAllProductsForExport() {
+  async getAllProductsForExport(storeId = null) {
+    const sf = storeId ? 'WHERE p.store_id = ?' : '';
+    const params = storeId ? [storeId] : [];
     const [rows] = await pool.execute(
-      `SELECT p.sku, p.name, c.name as category_name, p.cost_price, p.selling_price,
+      `SELECT st.name as store_name, p.sku, p.name, c.name as category_name, p.cost_price, p.selling_price,
               p.stock, p.min_stock, p.unit, p.is_active
        FROM products p
        LEFT JOIN categories c ON c.id = p.category_id
-       ORDER BY p.name ASC`
+       LEFT JOIN stores st ON st.id = p.store_id
+       ${sf}
+       ORDER BY st.name ASC, p.name ASC`,
+      params
     );
     return rows;
   }
 
-  async getExpensesByCategory(startDate, endDate) {
+  async getExpensesByCategory(startDate, endDate, storeId = null) {
+    const sf = storeId ? ' AND store_id = ?' : '';
+    const params = storeId ? [startDate, endDate, storeId] : [startDate, endDate];
     const [rows] = await pool.execute(
       `SELECT category,
               COALESCE(SUM(amount), 0) as total_amount,
               COUNT(*) as count
        FROM expenses
        WHERE DATE(expense_date) >= ?
-         AND DATE(expense_date) <= ?
+         AND DATE(expense_date) <= ?${sf}
        GROUP BY category
        ORDER BY total_amount DESC`,
-      [startDate, endDate]
+      params
     );
     return rows;
   }
 
-  async getRecentExpenses(startDate, endDate, limit = 20) {
+  async getRecentExpenses(startDate, endDate, limit = 20, storeId = null) {
+    const sf = storeId ? ' AND e.store_id = ?' : '';
+    const params = storeId ? [startDate, endDate, storeId, parseInt(limit)] : [startDate, endDate, parseInt(limit)];
     const [rows] = await pool.query(
-      `SELECT e.id, e.category, e.amount, e.description, e.expense_date, u.name as user_name
+      `SELECT e.id, st.name as store_name, e.category, e.amount, e.description, e.expense_date, u.name as user_name
        FROM expenses e
        LEFT JOIN users u ON u.id = e.user_id
+       LEFT JOIN stores st ON st.id = e.store_id
        WHERE DATE(e.expense_date) >= ?
-         AND DATE(e.expense_date) <= ?
+         AND DATE(e.expense_date) <= ?${sf}
        ORDER BY e.expense_date DESC, e.id DESC
        LIMIT ?`,
-      [startDate, endDate, parseInt(limit)]
+      params
     );
     return rows;
   }
 
-  async getAllExpensesForExport(startDate, endDate) {
+  async getAllExpensesForExport(startDate, endDate, storeId = null) {
+    const sf = storeId ? ' AND e.store_id = ?' : '';
+    const params = storeId ? [startDate, endDate, storeId] : [startDate, endDate];
     const [rows] = await pool.execute(
-      `SELECT e.expense_date, e.category, e.amount, e.description, u.name as recorded_by
+      `SELECT st.name as store_name, e.expense_date, e.category, e.amount, e.description, u.name as recorded_by
        FROM expenses e
        LEFT JOIN users u ON u.id = e.user_id
-       WHERE DATE(e.expense_date) >= ? AND DATE(e.expense_date) <= ?
+       LEFT JOIN stores st ON st.id = e.store_id
+       WHERE DATE(e.expense_date) >= ? AND DATE(e.expense_date) <= ?${sf}
        ORDER BY e.expense_date DESC`,
-      [startDate, endDate]
+      params
     );
     return rows;
   }

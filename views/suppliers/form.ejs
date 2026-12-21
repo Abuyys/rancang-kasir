@@ -1,5 +1,5 @@
 <div class="page-header">
-  <h1><%= supplier ? '✏️ Edit Supplier' : '➕ Tambah Supplier' %></h1>
+  <h1><%- supplier ? icon('edit') + ' Edit Supplier' : icon('plus') + ' Tambah Supplier' %></h1>
   <a href="/suppliers" class="btn btn-secondary">← Kembali</a>
 </div>
 

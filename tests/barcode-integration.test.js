@@ -16,6 +16,13 @@ describe('Barcode API Integration Tests', () => {
         password: 'admin123',
       });
     expect(loginRes.status).toBe(302); // Redirect to dashboard on login success
+
+    // Select an active store (multi-store requirement for POS scan & next-internal preview)
+    const [stores] = await pool.query('SELECT id FROM stores WHERE is_active = 1 ORDER BY id ASC LIMIT 1');
+    if (stores.length > 0) {
+      const switchRes = await agent.post('/stores/switch').send({ store_id: stores[0].id });
+      expect(switchRes.status).toBe(302);
+    }
   });
 
   afterAll(async () => {

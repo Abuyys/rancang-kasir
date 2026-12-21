@@ -1,20 +1,24 @@
 <div class="page-header">
   <div>
-    <h1>⚙️ Pengaturan Toko & Sistem</h1>
+    <h1><%- icon('settings') %> Pengaturan Toko & Sistem</h1>
     <p>Kelola profil toko, format struk, batasan diskon kasir, dan preferensi operasional.</p>
   </div>
   <div>
     <a href="/settings/audit-logs" class="btn btn-secondary">
-      📜 Log Audit Aktivitas
+      <%- icon('document') %> Log Audit Aktivitas
     </a>
   </div>
+</div>
+
+<div class="alert alert-info" style="max-width:850px;margin-bottom:1.25rem">
+  Profil, alamat, nomor telepon, prefix faktur, dan footer struk untuk tiap cabang sekarang dikelola di menu <a href="/stores" style="font-weight:700;text-decoration:underline">Toko / Cabang</a>. Pengaturan di bawah berlaku sebagai nilai default global.
 </div>
 
 <form action="/settings" method="POST" style="max-width:850px">
   <!-- Card 1: Profil Toko -->
   <div class="card" style="margin-bottom:1.5rem">
     <div class="card-header">
-      <h2>🏪 Profil & Identitas Toko</h2>
+      <h2><%- icon('shop') %> Profil & Identitas Toko</h2>
     </div>
     <div class="card-body">
       <div class="form-group">
@@ -37,7 +41,7 @@
   <!-- Card 2: Format Struk & Faktur -->
   <div class="card" style="margin-bottom:1.5rem">
     <div class="card-header">
-      <h2>🧾 Format Struk & Faktur</h2>
+      <h2><%- icon('receipt') %> Format Struk & Faktur</h2>
     </div>
     <div class="card-body">
       <div class="form-group">
@@ -57,7 +61,7 @@
   <!-- Card 3: Batasan Operasional Kasir & Diskon -->
   <div class="card" style="margin-bottom:1.5rem">
     <div class="card-header">
-      <h2>🛡️ Batasan Operasional & Kebijakan Kasir</h2>
+      <h2><%- icon('security') %> Batasan Operasional & Kebijakan Kasir</h2>
     </div>
     <div class="card-body">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
@@ -79,7 +83,7 @@
   <!-- Card 4: Preferensi Sistem -->
   <div class="card" style="margin-bottom:1.5rem">
     <div class="card-header">
-      <h2>🌐 Preferensi Waktu & Mata Uang</h2>
+      <h2><%- icon('globe') %> Preferensi Waktu & Mata Uang</h2>
     </div>
     <div class="card-body">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
@@ -104,7 +108,7 @@
 
   <div class="form-actions" style="margin-bottom:2rem">
     <button type="submit" class="btn btn-primary" style="padding:0.75rem 2rem;font-size:1rem;font-weight:600">
-      💾 Simpan Semua Pengaturan
+      <%- icon('save') %> Simpan Semua Pengaturan
     </button>
   </div>
 </form>

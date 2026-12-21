@@ -1,8 +1,22 @@
 const bcrypt = require('bcrypt');
 const userRepository = require('./user.repository');
+const storeRepository = require('../stores/store.repository');
 const { logActivity } = require('../../utils/audit-log');
 
 const SALT_ROUNDS = 10;
+
+async function resolveStoreId(role, rawStoreId) {
+  if (role === 'admin') return null;
+  const storeId = rawStoreId ? parseInt(rawStoreId, 10) : null;
+  if (!storeId) {
+    throw Object.assign(new Error('Kasir wajib ditugaskan ke salah satu toko aktif.'), { statusCode: 422 });
+  }
+  const store = await storeRepository.findById(storeId);
+  if (!store || !store.is_active) {
+    throw Object.assign(new Error('Toko yang dipilih tidak ditemukan atau sedang nonaktif.'), { statusCode: 422 });
+  }
+  return Number(store.id);
+}
 
 class UserService {
   async getAll(options) {
@@ -15,8 +29,9 @@ class UserService {
     return user;
   }
 
-  async create({ name, username, password, role, is_active }, adminId = null, ipAddress = null) {
+  async create({ name, username, password, role, store_id, is_active }, adminId = null, ipAddress = null) {
     const trimmedUsername = username.trim().toLowerCase();
+    const finalRole = role || 'cashier';
 
     const existing = await userRepository.findByUsername(trimmedUsername);
     if (existing) {
@@ -27,13 +42,15 @@ class UserService {
       throw Object.assign(new Error('Password minimal 6 karakter.'), { statusCode: 422 });
     }
 
+    const resolvedStoreId = await resolveStoreId(finalRole, store_id);
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
     const id = await userRepository.create({
       name: name.trim(),
       username: trimmedUsername,
       password_hash: passwordHash,
-      role: role || 'cashier',
+      role: finalRole,
+      store_id: resolvedStoreId,
       is_active: is_active !== undefined ? is_active : 1,
     });
 
@@ -42,19 +59,21 @@ class UserService {
       'user_create',
       'user',
       id,
-      `Buat akun pengguna baru: ${trimmedUsername} (${role || 'cashier'})`,
-      ipAddress
+      `Buat akun pengguna baru: ${trimmedUsername} (${finalRole}${resolvedStoreId ? `, toko #${resolvedStoreId}` : ''})`,
+      ipAddress,
+      resolvedStoreId
     );
 
     return await userRepository.findById(id);
   }
 
-  async update(id, { name, role, is_active }, adminId = null, ipAddress = null) {
+  async update(id, { name, role, store_id, is_active }, adminId = null, ipAddress = null) {
     const targetUser = await this.getById(id);
+    const finalRole = role || targetUser.role;
 
     // Prevent admin from deactivating or demoting own account
     if (parseInt(adminId) === parseInt(id)) {
-      if (!is_active || is_active === '0' || is_active === false) {
+      if (is_active !== undefined && (!is_active || is_active === '0' || is_active === false)) {
         throw Object.assign(new Error('Anda tidak dapat menonaktifkan akun Anda sendiri.'), { statusCode: 422 });
       }
       if (role && role !== 'admin') {
@@ -62,10 +81,15 @@ class UserService {
       }
     }
 
+    const rawStore = store_id !== undefined ? store_id : targetUser.store_id;
+    const resolvedStoreId = await resolveStoreId(finalRole, rawStore);
+    const finalActive = is_active !== undefined ? (is_active === true || is_active === '1' || is_active === 1) : !!targetUser.is_active;
+
     await userRepository.update(id, {
       name: name.trim(),
-      role: role || targetUser.role,
-      is_active: is_active !== undefined ? !!is_active : targetUser.is_active,
+      role: finalRole,
+      store_id: resolvedStoreId,
+      is_active: finalActive,
     });
 
     await logActivity(
@@ -73,8 +97,9 @@ class UserService {
       'user_update',
       'user',
       id,
-      `Ubah data akun: ${targetUser.username} (Role: ${role || targetUser.role}, Status: ${is_active ? 'Aktif' : 'Nonaktif'})`,
-      ipAddress
+      `Ubah data akun: ${targetUser.username} (Role: ${finalRole}, Status: ${finalActive ? 'Aktif' : 'Nonaktif'})`,
+      ipAddress,
+      resolvedStoreId
     );
 
     return await userRepository.findById(id);

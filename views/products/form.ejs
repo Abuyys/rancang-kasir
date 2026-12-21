@@ -1,13 +1,13 @@
 <div class="page-header">
   <div>
-    <h1><%= product ? '✏️ Edit Produk' : '➕ Tambah Produk' %></h1>
+    <h1><%- product ? icon('edit') + ' Edit Produk' : icon('plus') + ' Tambah Produk' %></h1>
     <p class="text-muted" style="margin: 0.25rem 0 0 0; font-size: 0.875rem;">
       <%= product ? 'Perbarui informasi produk, harga, dan barcode' : 'Daftarkan produk baru ke dalam katalog sistem minimarket' %>
     </p>
   </div>
   <div style="display:flex;gap:0.5rem">
     <% if (product && product.barcode) { %>
-      <a href="/labels/print?ids=<%= product.id %>" class="btn btn-secondary" target="_blank" title="Cetak label barcode">🖨️ Cetak Label</a>
+      <a href="/labels/print?ids=<%= product.id %>" class="btn btn-secondary" target="_blank" title="Cetak label barcode"><%- icon('print') %> Cetak Label</a>
     <% } %>
     <a href="/products" class="btn btn-secondary">← Kembali</a>
   </div>
@@ -49,10 +49,10 @@
             <label for="barcode" style="margin-bottom:0">Barcode Produk</label>
             <div style="display:flex;gap:0.35rem">
               <button type="button" class="btn btn-sm btn-secondary" id="btnGenBarcode" style="font-size:0.75rem;padding:0.2rem 0.5rem" title="Generate barcode internal EAN-13">
-                ⚡ Generate
+                <%- icon('barcode') %> Generate
               </button>
               <button type="button" class="btn btn-sm btn-secondary" id="btnOpenCamScan" style="font-size:0.75rem;padding:0.2rem 0.5rem" title="Scan dengan kamera">
-                📷 Kamera
+                <%- icon('camera') %> Kamera
               </button>
             </div>
           </div>
@@ -64,18 +64,18 @@
       </div>
 
       <!-- Realtime Barcode Image Preview Card -->
-      <div id="barcodePreviewCard" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.25rem">
+      <div id="barcodePreviewCard" style="display:none;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.25rem">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.5rem">
           <div style="display:flex;align-items:center;gap:0.5rem">
-            <span style="font-weight:700;font-size:0.85rem;color:#1e293b">Pratinjau Barcode:</span>
-            <span id="barcodeTypeBadge" class="badge" style="background:#e0e7ff;color:#3730a3;font-size:0.725rem">EAN-13</span>
+            <span style="font-weight:700;font-size:0.85rem;color:var(--text-main)">Pratinjau Barcode:</span>
+            <span id="barcodeTypeBadge" class="badge" style="background:var(--primary-soft);color:var(--primary-dark);font-size:0.725rem">EAN-13</span>
           </div>
           <div style="display:flex;gap:0.35rem">
             <button type="button" class="btn btn-sm btn-secondary" id="btnDownloadSvg" style="font-size:0.725rem;padding:0.2rem 0.5rem">
-              ⬇ Unduh SVG
+              <%- icon('download') %> Unduh SVG
             </button>
             <button type="button" class="btn btn-sm btn-secondary" id="btnDownloadPng" style="font-size:0.725rem;padding:0.2rem 0.5rem">
-              ⬇ Unduh PNG
+              <%- icon('download') %> Unduh PNG
             </button>
           </div>
         </div>
@@ -128,7 +128,7 @@
   <div style="background:#ffffff;border-radius:16px;max-width:440px;width:100%;padding:1.25rem;box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);position:relative">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
       <div style="display:flex;align-items:center;gap:0.4rem;font-weight:800;font-size:1rem;color:#0f172a">
-        <span>📷</span>
+        <span><%- icon('camera') %></span>
         <span>Pindai Barcode Produk</span>
       </div>
       <button type="button" id="btnCloseCam" title="Tutup (Esc)" style="width:34px;height:34px;border-radius:50%;background:#f1f5f9;border:1px solid #cbd5e1;display:inline-flex;align-items:center;justify-content:center;font-size:1.35rem;color:#334155;cursor:pointer;line-height:1">&times;</button>
@@ -139,7 +139,7 @@
     
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem">
       <button type="button" id="btnToggleTorch" class="btn btn-sm btn-secondary" style="font-size:0.75rem;display:none">
-        🔦 Senter
+        <%- icon('flashlight') %> Senter
       </button>
       <span style="font-size:0.775rem;color:#64748b;margin-left:auto">Arahkan barcode ke dalam bingkai kamera</span>
     </div>
@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
       alert('Terjadi kesalahan: ' + err.message);
     } finally {
       btnGen.disabled = false;
-      btnGen.textContent = '⚡ Generate';
+      btnGen.innerHTML = icon('barcode') + ' Generate';
     }
   });
 
@@ -360,8 +360,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
     const isHttps = window.location.protocol === 'https:';
     if (!isLocalhost && !isHttps) {
-      camStatusMsg.innerHTML = '⚠️ <b>Kamera membutuhkan HTTPS atau localhost.</b><br>' +
-        'Jika membuka dari HP melalui IP (' + window.location.host + '), browser memblokir kamera demi privasi.';
+      camStatusMsg.innerHTML = icon('alert') + ' <b>Kamera membutuhkan HTTPS atau localhost.</b><br>' +
+        'Jika membuka dari HP melalui IP (' + window.location.host.replace(/</g, '&lt;') + '), browser memblokir kamera demi privasi.';
       camStatusMsg.style.display = 'block';
       return;
     }
@@ -411,11 +411,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       const msg = err.message || '';
       if (err.name === 'NotAllowedError' || msg.includes('Permission denied') || msg.includes('denied')) {
-        camStatusMsg.innerHTML = '🚫 <b>Izin kamera diblokir di browser.</b><br>Izinkan akses kamera di ikon gembok URL browser.';
+        camStatusMsg.innerHTML = icon('ban') + ' <b>Izin kamera diblokir di browser.</b><br>Izinkan akses kamera di ikon gembok URL browser.';
       } else if (err.name === 'NotFoundError' || msg.includes('Requested device not found') || msg.includes('not found')) {
-        camStatusMsg.innerHTML = '📷 <b>Tidak ada kamera/webcam di komputer ini.</b><br>Ketik barcode atau gunakan scanner barcode USB.';
+        camStatusMsg.innerHTML = icon('camera') + ' <b>Tidak ada kamera/webcam di komputer ini.</b><br>Ketik barcode atau gunakan scanner barcode USB.';
       } else {
-        camStatusMsg.innerHTML = '⚠️ <b>Akses kamera gagal:</b> ' + (msg || 'Kamera tidak tersedia.');
+        camStatusMsg.innerHTML = icon('alert') + ' <b>Akses kamera gagal:</b> ' + (msg ? msg.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : 'Kamera tidak tersedia.');
       }
       camStatusMsg.style.display = 'block';
     }

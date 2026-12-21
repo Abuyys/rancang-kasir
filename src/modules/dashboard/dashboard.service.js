@@ -1,14 +1,14 @@
 const dashboardRepository = require('./dashboard.repository');
 
 class DashboardService {
-  async getDashboardSummary() {
+  async getDashboardSummary(storeId = null) {
     const [metrics, lowStockProducts, topProducts, chartRaw, activeShifts, recentTransactions] = await Promise.all([
-      dashboardRepository.getTodayMetrics(),
-      dashboardRepository.getLowStockProducts(6),
-      dashboardRepository.getTopSellingProducts(7, 5),
-      dashboardRepository.getSalesChartData(7),
-      dashboardRepository.getActiveShifts(),
-      dashboardRepository.getRecentTransactions(5),
+      dashboardRepository.getTodayMetrics(storeId),
+      dashboardRepository.getLowStockProducts(6, storeId),
+      dashboardRepository.getTopSellingProducts(7, 5, storeId),
+      dashboardRepository.getSalesChartData(7, storeId),
+      dashboardRepository.getActiveShifts(storeId),
+      dashboardRepository.getRecentTransactions(5, storeId),
     ]);
 
     // Format chart data for 7 days (including zero-sales days)

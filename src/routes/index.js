@@ -19,8 +19,10 @@ const expenseRoutes = require('../modules/expenses/expense.routes');
 const userRoutes = require('../modules/users/user.routes');
 const settingRoutes = require('../modules/settings/setting.routes');
 const barcodeRoutes = require('../modules/barcode/barcode.routes');
+const storeRoutes = require('../modules/stores/store.routes');
 
 router.use('/', authRoutes);
+router.use('/', storeRoutes);
 router.use('/', dashboardRoutes);
 router.use('/', categoryRoutes);
 router.use('/', productRoutes);

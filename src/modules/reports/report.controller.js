@@ -7,6 +7,7 @@ class ReportController {
       const data = await reportService.getReportData({
         startDate: start_date,
         endDate: end_date,
+        storeId: req.storeId,
       });
 
       res.render('reports/index', {
@@ -24,6 +25,7 @@ class ReportController {
       const { csv, filename } = await reportService.exportSalesCsv({
         startDate: start_date,
         endDate: end_date,
+        storeId: req.storeId,
       });
 
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
@@ -36,7 +38,7 @@ class ReportController {
 
   async exportProductsCsv(req, res, next) {
     try {
-      const { csv, filename } = await reportService.exportProductsCsv();
+      const { csv, filename } = await reportService.exportProductsCsv(req.storeId);
 
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
@@ -52,6 +54,7 @@ class ReportController {
       const { csv, filename } = await reportService.exportExpensesCsv({
         startDate: start_date,
         endDate: end_date,
+        storeId: req.storeId,
       });
 
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
@@ -68,6 +71,7 @@ class ReportController {
       const data = await reportService.getReportData({
         startDate: start_date,
         endDate: end_date,
+        storeId: req.storeId,
       });
       res.json({ success: true, data });
     } catch (err) {

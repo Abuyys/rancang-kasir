@@ -5,13 +5,13 @@
   </div>
   <div>
     <% if (ret.status === 'completed') { %>
-      <span class="badge badge-success" style="font-size:1rem;padding:0.5rem 1rem">✅ Selesai</span>
+      <span class="badge badge-success" style="font-size:1rem;padding:0.5rem 1rem"><%- icon('confirm') %> Selesai</span>
     <% } else if (ret.status === 'requested') { %>
-      <span class="badge badge-warning" style="font-size:1rem;padding:0.5rem 1rem">⏳ Menunggu Persetujuan</span>
+      <span class="badge badge-warning" style="font-size:1rem;padding:0.5rem 1rem"><%- icon('hourglass') %> Menunggu Persetujuan</span>
     <% } else if (ret.status === 'approved') { %>
       <span class="badge badge-info" style="font-size:1rem;padding:0.5rem 1rem">Disetujui</span>
     <% } else if (ret.status === 'rejected') { %>
-      <span class="badge badge-danger" style="font-size:1rem;padding:0.5rem 1rem">❌ Ditolak</span>
+      <span class="badge badge-danger" style="font-size:1rem;padding:0.5rem 1rem"><%- icon('error') %> Ditolak</span>
     <% } %>
   </div>
 </div>
@@ -52,7 +52,7 @@
                   <span class="badge badge-secondary">Tidak (Rusak/Musnah)</span>
                 <% } %>
               </td>
-              <td style="text-align:right;font-weight:700;color:#2563eb">
+              <td style="text-align:right;font-weight:700;color:var(--primary-text)">
                 Rp <%= new Intl.NumberFormat('id-ID').format(item.refund_amount) %>
               </td>
             </tr>
@@ -74,7 +74,7 @@
           <tr>
             <th style="padding:0.4rem 0">No. Faktur</th>
             <td style="text-align:right;padding:0.4rem 0">
-              <a href="/transactions/<%= ret.sale_id %>" style="font-weight:700;color:#2563eb">
+              <a href="/transactions/<%= ret.sale_id %>" style="font-weight:700;color:var(--primary-text)">
                 <%= ret.invoice_number %>
               </a>
             </td>
@@ -116,20 +116,20 @@
 
 <!-- Admin Action Card -->
 <% if (isAdmin && ret.status === 'requested') { %>
-<div class="card" style="border:1px solid #93c5fd;background:#eff6ff;margin-bottom:1.5rem">
-  <div class="card-header" style="background:#dbeafe;border-bottom:1px solid #bfdbfe">
-    <h2 style="color:#1e40af">⚙️ Keputusan Persetujuan Admin</h2>
+<div class="card" style="border:1px solid var(--border-focus);background:var(--primary-soft);margin-bottom:1.5rem">
+  <div class="card-header" style="background:var(--primary-soft);border-bottom:1px solid var(--border-color)">
+    <h2 style="color:var(--primary-dark)"><%- icon('settings') %> Keputusan Persetujuan Admin</h2>
   </div>
   <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
-    <p style="margin:0;color:#1e3a8a;font-size:0.95rem">
+    <p style="margin:0;color:var(--text-main);font-size:0.95rem">
       Menyetujui retur akan menyelesaikan pengembalian dana Rp <%= new Intl.NumberFormat('id-ID').format(ret.total_refund) %> dan mengembalikan stok barang yang bertanda "Masuk Stok" ke sistem toko secara otomatis.
     </p>
     <div style="display:flex;gap:0.75rem">
       <form action="/returns/<%= ret.id %>/approve" method="POST" onsubmit="return confirm('Apakah Anda yakin menyetujui dan menyelesaikan retur ini?');">
-        <button type="submit" class="btn btn-success">✅ Setujui & Selesaikan</button>
+        <button type="submit" class="btn btn-success"><%- icon('confirm') %> Setujui & Selesaikan</button>
       </form>
       <form action="/returns/<%= ret.id %>/reject" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menolak pengajuan retur ini?');">
-        <button type="submit" class="btn btn-danger">❌ Tolak Retur</button>
+        <button type="submit" class="btn btn-danger"><%- icon('error') %> Tolak Retur</button>
       </form>
     </div>
   </div>
