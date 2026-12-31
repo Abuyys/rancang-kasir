@@ -1,4 +1,5 @@
 const reportRepository = require('./report.repository');
+const { buildCsv, formatCleanNumber } = require('../../utils/csv');
 
 class ReportService {
   getDateRangeDefaults(startDate, endDate) {
@@ -41,36 +42,25 @@ class ReportService {
     };
   }
 
-  escapeCsvField(field) {
-    if (field === null || field === undefined) return '""';
-    const str = String(field).replace(/"/g, '""');
-    return `"${str}"`;
-  }
-
   async exportSalesCsv({ startDate, endDate, storeId = null }) {
     const dates = this.getDateRangeDefaults(startDate, endDate);
     const rows = await reportRepository.getAllSalesForExport(dates.startDate, dates.endDate, storeId);
 
     const headers = ['No. Invoice', 'Toko', 'Tanggal', 'Kasir', 'Metode Pembayaran', 'Subtotal', 'Diskon', 'Total', 'Status'];
-    const lines = [headers.join(',')];
-
-    rows.forEach(r => {
-      const line = [
-        this.escapeCsvField(r.invoice_number),
-        this.escapeCsvField(r.store_name || '-'),
-        this.escapeCsvField(new Date(r.created_at).toLocaleString('id-ID')),
-        this.escapeCsvField(r.cashier_name || '-'),
-        this.escapeCsvField(r.payment_method),
-        this.escapeCsvField(r.subtotal),
-        this.escapeCsvField(r.discount),
-        this.escapeCsvField(r.total),
-        this.escapeCsvField(r.status),
-      ];
-      lines.push(line.join(','));
-    });
+    const data = rows.map(r => [
+      r.invoice_number,
+      r.store_name || '-',
+      new Date(r.created_at).toLocaleString('id-ID'),
+      r.cashier_name || '-',
+      r.payment_method,
+      formatCleanNumber(r.subtotal),
+      formatCleanNumber(r.discount),
+      formatCleanNumber(r.total),
+      r.status,
+    ]);
 
     return {
-      csv: lines.join('\r\n'),
+      csv: buildCsv(headers, data),
       filename: `laporan-penjualan-${dates.startDate}-sd-${dates.endDate}.csv`,
     };
   }
@@ -78,27 +68,22 @@ class ReportService {
   async exportProductsCsv(storeId = null) {
     const rows = await reportRepository.getAllProductsForExport(storeId);
     const headers = ['Toko', 'SKU', 'Nama Produk', 'Kategori', 'Harga Modal', 'Harga Jual', 'Stok Saat Ini', 'Batas Minimum', 'Satuan', 'Status'];
-    const lines = [headers.join(',')];
-
-    rows.forEach(p => {
-      const line = [
-        this.escapeCsvField(p.store_name || '-'),
-        this.escapeCsvField(p.sku),
-        this.escapeCsvField(p.name),
-        this.escapeCsvField(p.category_name || '-'),
-        this.escapeCsvField(p.cost_price),
-        this.escapeCsvField(p.selling_price),
-        this.escapeCsvField(p.stock),
-        this.escapeCsvField(p.min_stock),
-        this.escapeCsvField(p.unit),
-        this.escapeCsvField(p.is_active ? 'Aktif' : 'Nonaktif'),
-      ];
-      lines.push(line.join(','));
-    });
+    const data = rows.map(p => [
+      p.store_name || '-',
+      p.sku,
+      p.name,
+      p.category_name || '-',
+      formatCleanNumber(p.cost_price),
+      formatCleanNumber(p.selling_price),
+      formatCleanNumber(p.stock),
+      formatCleanNumber(p.min_stock),
+      p.unit,
+      p.is_active ? 'Aktif' : 'Nonaktif',
+    ]);
 
     const todayStr = new Date().toISOString().split('T')[0];
     return {
-      csv: lines.join('\r\n'),
+      csv: buildCsv(headers, data),
       filename: `katalog-produk-stok-${todayStr}.csv`,
     };
   }
@@ -108,22 +93,17 @@ class ReportService {
     const rows = await reportRepository.getAllExpensesForExport(dates.startDate, dates.endDate, storeId);
 
     const headers = ['Toko', 'Tanggal', 'Kategori', 'Nominal (Rp)', 'Keterangan', 'Pencatat'];
-    const lines = [headers.join(',')];
-
-    rows.forEach(r => {
-      const line = [
-        this.escapeCsvField(r.store_name || '-'),
-        this.escapeCsvField(new Date(r.expense_date).toLocaleDateString('id-ID')),
-        this.escapeCsvField(r.category),
-        this.escapeCsvField(r.amount),
-        this.escapeCsvField(r.description || '-'),
-        this.escapeCsvField(r.recorded_by || '-'),
-      ];
-      lines.push(line.join(','));
-    });
+    const data = rows.map(r => [
+      r.store_name || '-',
+      new Date(r.expense_date).toLocaleDateString('id-ID'),
+      r.category,
+      formatCleanNumber(r.amount),
+      r.description || '-',
+      r.recorded_by || '-',
+    ]);
 
     return {
-      csv: lines.join('\r\n'),
+      csv: buildCsv(headers, data),
       filename: `laporan-pengeluaran-${dates.startDate}-sd-${dates.endDate}.csv`,
     };
   }

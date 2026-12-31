@@ -1,0 +1,129 @@
+<div class="modal-overlay" id="<%= modalId %>" role="dialog" aria-modal="true" aria-labelledby="<%= modalId %>Title" style="display:none;position:fixed;inset:0;background:rgba(13,20,17,0.65);z-index:9999;align-items:center;justify-content:center;padding:1rem;">
+  <div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow-y:auto;margin:0;box-shadow:var(--shadow-xl);">
+    <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+      <h2 id="<%= modalId %>Title" style="margin:0;font-size:1.05rem;"><%= modalTitle %></h2>
+      <button type="button" class="btn btn-sm btn-secondary" data-csv-close="<%= modalId %>" aria-label="Tutup modal">Tutup</button>
+    </div>
+    <div class="card-body">
+      <p class="text-muted" style="font-size:0.875rem;margin:0 0 0.75rem;">
+        Kolom: <code><%= columnsHint %></code>
+      </p>
+      <% if (typeof sampleNote !== 'undefined' && sampleNote) { %>
+        <p class="text-muted" style="font-size:0.8125rem;margin:0 0 0.85rem;"><%= sampleNote %></p>
+      <% } %>
+      <div style="margin-bottom:1rem;">
+        <a href="<%= templateUrl %>" class="btn btn-sm btn-secondary">
+          <%- icon('download') %> Unduh Template CSV
+        </a>
+      </div>
+
+      <form id="<%= modalId %>Form" class="no-loading" data-csv-endpoint="<%= endpoint %>">
+        <div class="form-group">
+          <label for="<%= modalId %>File">Pilih file CSV (.csv, format Excel ; atau ,)</label>
+          <input type="file" id="<%= modalId %>File" accept=".csv,text/csv" class="form-control" required>
+        </div>
+        <div id="<%= modalId %>Result" role="status" aria-live="polite" style="display:none;margin-bottom:0.85rem;padding:0.75rem;border-radius:8px;font-size:0.85rem;border:1px solid var(--border-color);background:var(--bg-subtle);"></div>
+        <div class="form-actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary" id="<%= modalId %>Submit">Mulai Import</button>
+          <button type="button" class="btn btn-secondary" id="<%= modalId %>Reload" style="display:none;" onclick="window.location.reload()">Muat Ulang Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const modalId = <%- JSON.stringify(modalId) %>;
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+  const openBtn = document.querySelector(`[data-csv-open="${modalId}"]`);
+  const closeBtn = modal.querySelector(`[data-csv-close="${modalId}"]`);
+  const form = document.getElementById(modalId + 'Form');
+  const fileInput = document.getElementById(modalId + 'File');
+  const submitBtn = document.getElementById(modalId + 'Submit');
+  const reloadBtn = document.getElementById(modalId + 'Reload');
+  const resultBox = document.getElementById(modalId + 'Result');
+
+  function openModal() {
+    modal.style.display = 'flex';
+    if (fileInput) fileInput.focus();
+  }
+  function closeModal() {
+    modal.style.display = 'none';
+    if (openBtn) openBtn.focus();
+  }
+
+  if (openBtn) openBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+  });
+
+  function showResult(ok, html) {
+    resultBox.style.display = 'block';
+    resultBox.setAttribute('role', ok ? 'status' : 'alert');
+    resultBox.style.borderColor = ok ? 'var(--primary)' : 'var(--danger)';
+    resultBox.style.background = ok ? 'var(--primary-soft)' : 'var(--danger-bg)';
+    resultBox.style.color = ok ? 'var(--text-main)' : 'var(--danger-text)';
+    resultBox.innerHTML = html;
+  }
+
+  function esc(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        showResult(false, 'Pilih file CSV terlebih dahulu.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memproses...';
+      reloadBtn.style.display = 'none';
+
+      try {
+        const csvText = await file.text();
+        const res = await fetch(form.dataset.csvEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ csv_text: csvText }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showResult(false, esc(data.message || 'Import CSV gagal.'));
+          return;
+        }
+        const s = data.data || {};
+        const errs = Array.isArray(s.errors) ? s.errors : [];
+        let html = `<strong>${esc(data.message)}</strong>`;
+        if (s.createdCategories > 0) {
+          html += `<br>Kategori baru dibuat otomatis: ${s.createdCategories}`;
+        }
+        if (errs.length > 0) {
+          html += '<ul style="margin:0.5rem 0 0 1.1rem;padding:0;max-height:140px;overflow-y:auto;">';
+          errs.slice(0, 30).forEach(er => {
+            html += `<li>Baris ${esc(er.row)}: ${esc(er.message)}</li>`;
+          });
+          if (errs.length > 30) html += `<li>...dan ${errs.length - 30} baris lainnya.</li>`;
+          html += '</ul>';
+        }
+        showResult(errs.length === 0, html);
+        if ((s.imported || 0) > 0 || (s.updated || 0) > 0) {
+          reloadBtn.style.display = 'inline-flex';
+        }
+      } catch (err) {
+        showResult(false, 'Gagal memproses file: ' + esc(err.message));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Mulai Import';
+      }
+    });
+  }
+})();
+</script>

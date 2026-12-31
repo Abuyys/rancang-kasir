@@ -148,6 +148,32 @@ class ProductController {
       res.status(err.statusCode || 500).json({ success: false, message: err.message });
     }
   }
+
+  async exportCsv(req, res, next) {
+    try {
+      const { csv, filename } = await productService.exportCsv(req.storeId);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      return res.status(200).send(csv);
+    } catch (err) { next(err); }
+  }
+
+  async importTemplate(req, res) {
+    const { csv, filename } = productService.getImportTemplate();
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.status(200).send(csv);
+  }
+
+  async importCsv(req, res) {
+    try {
+      const summary = await productService.importCsv(req.body?.csv_text, req.session?.user?.id, req.storeId, req.ip);
+      const msg = `Berhasil mengimpor ${summary.imported} produk (${summary.skipped} dilewati).`;
+      return res.status(200).json({ success: true, message: msg, data: summary });
+    } catch (err) {
+      return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+  }
 }
 
 module.exports = new ProductController();

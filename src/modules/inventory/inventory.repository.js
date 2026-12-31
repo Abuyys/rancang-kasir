@@ -90,6 +90,40 @@ class InventoryRepository {
        data.reference_id || null, data.note || null]
     );
   }
+
+  async findAllForExport(storeId = null) {
+    let sql = `SELECT p.id, p.store_id, p.sku, p.barcode, p.name, c.name as category_name,
+                      p.unit, p.stock, p.min_stock
+               FROM products p
+               LEFT JOIN categories c ON c.id = p.category_id
+               WHERE p.is_active = TRUE`;
+    const params = [];
+    if (storeId) {
+      sql += ' AND p.store_id = ?';
+      params.push(storeId);
+    }
+    sql += ' ORDER BY p.name ASC';
+    const [rows] = await pool.execute(sql, params);
+    return rows;
+  }
+
+  async findProductBySkuOrBarcodeForUpdate(conn, storeId, sku, barcode) {
+    if (sku) {
+      const [rows] = await conn.execute(
+        'SELECT id, store_id, sku, name, stock, min_stock FROM products WHERE store_id = ? AND sku = ? LIMIT 1 FOR UPDATE',
+        [storeId, sku]
+      );
+      if (rows.length > 0) return rows[0];
+    }
+    if (barcode) {
+      const [rows] = await conn.execute(
+        'SELECT id, store_id, sku, name, stock, min_stock FROM products WHERE store_id = ? AND barcode = ? LIMIT 1 FOR UPDATE',
+        [storeId, barcode]
+      );
+      if (rows.length > 0) return rows[0];
+    }
+    return null;
+  }
 }
 
 module.exports = new InventoryRepository();

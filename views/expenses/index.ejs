@@ -669,34 +669,53 @@
     }
     .btn-exp-cta {
       width: 100%;
+      min-height: 44px;
       justify-content: center;
     }
     .exp-bento-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr));
+      gap: 0.55rem;
     }
     .exp-metric-card {
-      padding: 0.65rem 0.75rem;
+      padding: 0.75rem 0.8rem;
+      min-width: 0;
     }
     .exp-metric-val {
-      font-size: 1.05rem;
+      font-size: clamp(1rem, 0.9rem + 0.5vw, 1.15rem);
+      overflow-wrap: anywhere;
+      line-height: 1.25;
     }
-    .exp-table th, .exp-table td {
-      padding: 0.45rem 0.6rem;
-      font-size: 0.8rem;
-    }
-    .exp-filter-row {
+    .filter-controls-row {
       flex-direction: column;
       align-items: stretch;
+      gap: 0.5rem;
     }
-    .exp-filter-row .form-group {
+    .filter-controls-row .filter-input-compact,
+    .filter-controls-row .btn {
       width: 100% !important;
+      min-width: 0 !important;
+      min-height: 44px !important;
+      height: auto !important;
+      font-size: max(16px, 0.9rem) !important;
+    }
+    .preset-chip-btn,
+    .cat-quick-chip,
+    .quick-nominal-btn,
+    .action-btn-compact {
+      min-height: 40px;
+      padding: 0.35rem 0.65rem;
+      display: inline-flex;
+      align-items: center;
+    }
+    .exp-table th, .exp-table td {
+      padding: 0.55rem 0.65rem;
+      font-size: 0.825rem;
     }
   }
 
   @media (max-width: 480px) {
     .exp-bento-grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr));
     }
   }
 </style>
@@ -1080,7 +1099,7 @@
           </div>
 
           <!-- Live Preview -->
-          <div style="margin-top:0.35rem;display:flex;justify-content:space-between;font-size:0.775rem;color:#64748b;background:#f8fafc;padding:0.35rem 0.6rem;border-radius:6px;border:1px solid #e2e8f0">
+          <div style="margin-top:0.35rem;display:flex;justify-content:space-between;font-size:0.775rem;color:var(--text-muted);background:var(--bg-subtle);padding:0.4rem 0.65rem;border-radius:6px;border:1px solid var(--border-color)">
             <span>Terbaca:</span>
             <strong style="color:#e11d48;font-size:0.85rem" id="modalAmountPreview">Rp 0</strong>
           </div>
@@ -1113,11 +1132,11 @@
         </div>
 
         <!-- Submit & Cancel -->
-        <div style="display:flex;gap:0.65rem;padding-top:0.75rem;border-top:1px solid #f1f5f9">
-          <button type="submit" class="btn btn-primary" style="flex:1;font-weight:700;padding:0.65rem;border-radius:8px">
+        <div style="display:flex;gap:0.65rem;padding-top:0.75rem;border-top:1px solid var(--border-color)">
+          <button type="submit" class="btn btn-primary" style="flex:1;min-height:44px;font-weight:700;padding:0.65rem;border-radius:8px">
             Simpan Pengeluaran
           </button>
-          <button type="button" class="btn btn-secondary" id="btnModalCancel" style="padding:0.65rem 1rem;border-radius:8px">
+          <button type="button" class="btn btn-secondary" id="btnModalCancel" style="min-height:44px;padding:0.65rem 1rem;border-radius:8px">
             Batal
           </button>
         </div>
@@ -1180,6 +1199,9 @@
 
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeExpenseModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) closeExpenseModal();
   });
 
   // Category quick chips

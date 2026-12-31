@@ -57,6 +57,21 @@ class SupplierRepository {
   async updateStatus(id, isActive) {
     await pool.execute('UPDATE suppliers SET is_active = ? WHERE id = ?', [isActive, id]);
   }
+
+  async findByName(name) {
+    const [rows] = await pool.execute(
+      'SELECT id, name FROM suppliers WHERE LOWER(name) = LOWER(?) LIMIT 1',
+      [name]
+    );
+    return rows.length > 0 ? rows[0] : null;
+  }
+
+  async findAllForExport() {
+    const [rows] = await pool.execute(
+      'SELECT name, phone, email, address, notes, is_active FROM suppliers ORDER BY name ASC'
+    );
+    return rows;
+  }
 }
 
 module.exports = new SupplierRepository();

@@ -8,6 +8,9 @@ const { requireRole } = require('../../middlewares/role.middleware');
 const { requireActiveStore } = require('../../middlewares/store.middleware');
 
 router.get('/inventory', requireAuth, requireRole('admin'), ctrl.index.bind(ctrl));
+router.get('/inventory/export/csv', requireAuth, requireRole('admin'), ctrl.exportCsv.bind(ctrl));
+router.get('/inventory/import/template', requireAuth, requireRole('admin'), ctrl.importTemplate.bind(ctrl));
+router.post('/inventory/import', requireAuth, requireRole('admin'), requireActiveStore, ctrl.importCsv.bind(ctrl));
 router.get('/inventory/movements', requireAuth, requireRole('admin'), ctrl.movements.bind(ctrl));
 router.get('/inventory/adjustments', requireAuth, requireRole('admin'), requireActiveStore, ctrl.adjustmentForm.bind(ctrl));
 router.post('/inventory/adjustments', requireAuth, requireRole('admin'), requireActiveStore, adjustmentValidation, handleValidation, ctrl.createAdjustment.bind(ctrl));

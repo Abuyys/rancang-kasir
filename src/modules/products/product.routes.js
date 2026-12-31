@@ -9,6 +9,9 @@ const { requireActiveStore } = require('../../middlewares/store.middleware');
 
 // Web
 router.get('/products', requireAuth, ctrl.index.bind(ctrl));
+router.get('/products/export/csv', requireAuth, requireRole('admin'), ctrl.exportCsv.bind(ctrl));
+router.get('/products/import/template', requireAuth, requireRole('admin'), ctrl.importTemplate.bind(ctrl));
+router.post('/products/import', requireAuth, requireRole('admin'), requireActiveStore, ctrl.importCsv.bind(ctrl));
 router.get('/products/create', requireAuth, requireRole('admin'), requireActiveStore, ctrl.createForm.bind(ctrl));
 router.post('/products', requireAuth, requireRole('admin'), requireActiveStore, createProductValidation, handleValidation, ctrl.create.bind(ctrl));
 router.get('/products/:id', requireAuth, ctrl.detail.bind(ctrl));

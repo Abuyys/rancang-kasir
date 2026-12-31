@@ -1,7 +1,11 @@
 <div class="page-header">
   <h1><%- icon('folder') %> Kategori</h1>
   <% if (currentUser.role === 'admin') { %>
-    <a href="/categories/create" class="btn btn-primary">+ Tambah Kategori</a>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <a href="/categories/export/csv" class="btn btn-secondary"><%- icon('download') %> Export CSV</a>
+      <button type="button" class="btn btn-secondary" data-csv-open="importCategoriesModal"><%- icon('upload') %> Import CSV</button>
+      <a href="/categories/create" class="btn btn-primary">+ Tambah Kategori</a>
+    </div>
   <% } %>
 </div>
 
@@ -89,3 +93,14 @@
     <% } %>
   </div>
 </div>
+
+<% if (currentUser.role === 'admin') { %>
+  <%- include('../partials/csv-import-modal', {
+    modalId: 'importCategoriesModal',
+    modalTitle: 'Import Kategori (CSV)',
+    endpoint: '/categories/import',
+    templateUrl: '/categories/import/template',
+    columnsHint: 'Nama Kategori; Deskripsi; Status',
+    sampleNote: 'Kategori akan masuk ke toko yang sedang aktif di pojok kanan atas.'
+  }) %>
+<% } %>

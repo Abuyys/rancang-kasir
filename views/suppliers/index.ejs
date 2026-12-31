@@ -1,6 +1,10 @@
 <div class="page-header">
   <h1><%- icon('truck') %> Supplier</h1>
-  <a href="/suppliers/create" class="btn btn-primary">+ Tambah Supplier</a>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a href="/suppliers/export/csv" class="btn btn-secondary"><%- icon('download') %> Export CSV</a>
+    <button type="button" class="btn btn-secondary" data-csv-open="importSuppliersModal"><%- icon('upload') %> Import CSV</button>
+    <a href="/suppliers/create" class="btn btn-primary">+ Tambah Supplier</a>
+  </div>
 </div>
 
 <div class="card" style="margin-bottom:1.5rem">
@@ -64,3 +68,12 @@
     <% } %>
   </div>
 </div>
+
+<%- include('../partials/csv-import-modal', {
+  modalId: 'importSuppliersModal',
+  modalTitle: 'Import Supplier (CSV)',
+  endpoint: '/suppliers/import',
+  templateUrl: '/suppliers/import/template',
+  columnsHint: 'Nama Supplier; Telepon; Email; Alamat; Catatan; Status',
+  sampleNote: 'Supplier dengan nama yang sama (tidak peka huruf besar/kecil) akan dilewati.'
+}) %>

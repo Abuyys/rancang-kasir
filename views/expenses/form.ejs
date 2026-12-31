@@ -209,6 +209,29 @@
   html[data-theme="dark"] .form-button-row {
     border-top-color: #24352c;
   }
+
+  @media (max-width: 768px) {
+    .currency-input-group input.currency-input-field {
+      font-size: max(16px, 1.05rem) !important;
+      min-height: 44px;
+    }
+    .category-preset-chip,
+    .quick-add-btn {
+      min-height: 40px;
+      padding: 0.35rem 0.65rem;
+      display: inline-flex;
+      align-items: center;
+    }
+    .form-button-row {
+      flex-direction: column-reverse;
+      gap: 0.6rem;
+    }
+    .form-button-row .btn {
+      width: 100%;
+      min-height: 46px;
+      justify-content: center;
+    }
+  }
 </style>
 
 <div style="margin-bottom:1.25rem">

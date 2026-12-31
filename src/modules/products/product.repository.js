@@ -138,6 +138,49 @@ class ProductRepository {
   async updateStatus(id, isActive) {
     await pool.execute('UPDATE products SET is_active = ? WHERE id = ?', [isActive, id]);
   }
+
+  async generateNextSku(storeId, conn = pool) {
+    const [rows] = await conn.execute(
+      "SELECT sku FROM products WHERE store_id = ? AND sku LIKE 'PRD-%'",
+      [storeId]
+    );
+    let maxNum = 0;
+    for (const r of rows) {
+      const m = /^PRD-(\d+)$/i.exec(String(r.sku).trim());
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxNum) maxNum = n;
+      }
+    }
+    let next = maxNum + 1;
+    // Loop until guaranteed unused in this store
+    while (true) {
+      const candidate = `PRD-${String(next).padStart(4, '0')}`;
+      const [exists] = await conn.execute(
+        'SELECT id FROM products WHERE store_id = ? AND sku = ? LIMIT 1',
+        [storeId, candidate]
+      );
+      if (exists.length === 0) return candidate;
+      next++;
+    }
+  }
+
+  async findAllForExport({ storeId = null } = {}) {
+    let sql = `SELECT p.sku, p.barcode, p.name, c.name as category_name, p.unit, p.cost_price,
+                      p.selling_price, p.stock, p.min_stock, p.is_active, s.name as store_name
+               FROM products p
+               LEFT JOIN categories c ON c.id = p.category_id
+               LEFT JOIN stores s ON s.id = p.store_id
+               WHERE 1=1`;
+    const params = [];
+    if (storeId) {
+      sql += ' AND p.store_id = ?';
+      params.push(storeId);
+    }
+    sql += ' ORDER BY p.name ASC';
+    const [rows] = await pool.execute(sql, params);
+    return rows;
+  }
 }
 
 module.exports = new ProductRepository();

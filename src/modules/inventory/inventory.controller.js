@@ -91,6 +91,34 @@ class InventoryController {
       res.status(err.statusCode || 500).json({ success: false, message: err.message });
     }
   }
+
+  async exportCsv(req, res, next) {
+    try {
+      const { csv, filename } = await inventoryService.exportCsv(req.storeId);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      return res.status(200).send(csv);
+    } catch (err) { next(err); }
+  }
+
+  async importTemplate(req, res, next) {
+    try {
+      const { csv, filename } = await inventoryService.getImportTemplate(req.storeId);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      return res.status(200).send(csv);
+    } catch (err) { next(err); }
+  }
+
+  async importCsv(req, res) {
+    try {
+      const summary = await inventoryService.importCsv(req.body?.csv_text, req.session?.user?.id, req.storeId);
+      const msg = `Berhasil memperbarui stok ${summary.updated} produk (${summary.skipped} dilewati).`;
+      return res.status(200).json({ success: true, message: msg, data: summary });
+    } catch (err) {
+      return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+  }
 }
 
 module.exports = new InventoryController();

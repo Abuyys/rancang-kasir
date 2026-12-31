@@ -107,6 +107,21 @@ class CategoryRepository {
     );
     return rows[0].total;
   }
+
+  async findAllForExport(storeId = null) {
+    let sql = `SELECT c.name, c.description, c.is_active, s.name as store_name
+               FROM categories c
+               LEFT JOIN stores s ON s.id = c.store_id
+               WHERE 1=1`;
+    const params = [];
+    if (storeId) {
+      sql += ' AND c.store_id = ?';
+      params.push(storeId);
+    }
+    sql += ' ORDER BY c.name ASC';
+    const [rows] = await pool.execute(sql, params);
+    return rows;
+  }
 }
 
 module.exports = new CategoryRepository();

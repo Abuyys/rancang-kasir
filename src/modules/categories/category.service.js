@@ -1,4 +1,5 @@
 const categoryRepository = require('./category.repository');
+const { buildCsv, parseCsv, parseBool, pickField } = require('../../utils/csv');
 
 class CategoryService {
   async getAll(options) {
@@ -60,6 +61,64 @@ class CategoryService {
     const newStatus = !category.is_active;
     await categoryRepository.updateStatus(id, newStatus);
     return await categoryRepository.findById(id);
+  }
+
+  async exportCsv(storeId = null) {
+    const rows = await categoryRepository.findAllForExport(storeId);
+    const headers = ['Nama Kategori', 'Deskripsi', 'Status'];
+    const data = rows.map(c => [c.name, c.description || '', c.is_active ? 'Aktif' : 'Nonaktif']);
+    return {
+      csv: buildCsv(headers, data),
+      filename: `kategori-${new Date().toISOString().split('T')[0]}.csv`,
+    };
+  }
+
+  getImportTemplate() {
+    const headers = ['Nama Kategori', 'Deskripsi', 'Status'];
+    const sample = [
+      ['Makanan Ringan', 'Snack, biskuit, keripik', 'Aktif'],
+      ['Minuman Dingin', 'Air mineral, teh botol, kopi', 'Aktif'],
+    ];
+    return {
+      csv: buildCsv(headers, sample),
+      filename: 'template-import-kategori.csv',
+    };
+  }
+
+  async importCsv(csvText, storeId) {
+    const resolvedStoreId = parseInt(storeId, 10);
+    if (!resolvedStoreId) {
+      throw Object.assign(new Error('Pilih toko spesifik terlebih dahulu sebelum import kategori.'), { statusCode: 422 });
+    }
+    const { rows } = parseCsv(csvText);
+    if (rows.length === 0) {
+      throw Object.assign(new Error('File CSV kosong atau tidak memiliki baris data.'), { statusCode: 422 });
+    }
+
+    let imported = 0;
+    let skipped = 0;
+    const errors = [];
+
+    for (const { rowNum, data } of rows) {
+      try {
+        const name = String(pickField(data, ['name', 'nama', 'nama_kategori'])).trim();
+        if (!name || name.length < 2) throw new Error('Nama kategori wajib diisi (minimal 2 karakter).');
+        const description = String(pickField(data, ['description', 'deskripsi'])).trim() || null;
+        const isActive = parseBool(pickField(data, ['is_active', 'status', 'aktif']), true);
+
+        const existing = await categoryRepository.findByName(name, resolvedStoreId);
+        if (existing) throw new Error(`Kategori "${name}" sudah ada di toko ini.`);
+
+        const id = await categoryRepository.create({ store_id: resolvedStoreId, name, description });
+        if (!isActive) await categoryRepository.updateStatus(id, false);
+        imported++;
+      } catch (err) {
+        skipped++;
+        errors.push({ row: rowNum, message: err.message });
+      }
+    }
+
+    return { imported, skipped, errors };
   }
 }
 
