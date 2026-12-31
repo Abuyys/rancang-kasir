@@ -46,7 +46,12 @@
           <% categories.forEach((cat, i) => { %>
           <tr>
             <td><%= (pagination.page - 1) * 20 + i + 1 %></td>
-            <td><strong><%= cat.name %></strong></td>
+            <td>
+              <strong><%= cat.name %></strong>
+              <% if (typeof isAllStores !== 'undefined' && isAllStores && cat.store_name) { %>
+                <br><span class="branch-badge" style="margin-top:0.2rem"><%= cat.store_name %></span>
+              <% } %>
+            </td>
             <td><%= cat.description || '-' %></td>
             <td><%= cat.product_count %></td>
             <td>

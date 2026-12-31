@@ -238,7 +238,7 @@ class BarcodeController {
 
       const [allStoreProducts, categories, globalSettings] = await Promise.all([
         barcodeRepo.findAllForPicker(req.storeId),
-        barcodeRepo.findAllCategories(),
+        barcodeRepo.findAllCategories(req.storeId),
         settingRepo.getAll(),
       ]);
 

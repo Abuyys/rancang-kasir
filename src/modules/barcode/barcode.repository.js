@@ -155,10 +155,15 @@ class BarcodeRepository {
   /**
    * Find all categories for filtering in picker
    */
-  async findAllCategories() {
-    const [rows] = await pool.execute(
-      `SELECT id, name FROM categories ORDER BY name ASC`
-    );
+  async findAllCategories(storeId = null) {
+    let sql = 'SELECT id, name FROM categories WHERE 1=1';
+    const params = [];
+    if (storeId) {
+      sql += ' AND store_id = ?';
+      params.push(storeId);
+    }
+    sql += ' ORDER BY name ASC';
+    const [rows] = await pool.execute(sql, params);
     return rows;
   }
 

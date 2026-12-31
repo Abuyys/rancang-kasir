@@ -1,10 +1,15 @@
 <div class="page-header">
   <h1><%- category ? icon('edit') + ' Edit Kategori' : icon('plus') + ' Tambah Kategori' %></h1>
-  <a href="/categories" class="btn btn-secondary">← Kembali</a>
+  <a href="/categories" class="btn btn-secondary">Kembali</a>
 </div>
 
 <div class="card">
   <div class="card-body">
+    <% if (typeof activeStore !== 'undefined' && activeStore && !category) { %>
+      <p class="text-muted" style="margin-bottom:1rem">Toko: <strong><%= activeStore.name %></strong></p>
+    <% } else if (category && category.store_name) { %>
+      <p class="text-muted" style="margin-bottom:1rem">Toko: <strong><%= category.store_name %></strong></p>
+    <% } %>
     <form action="<%= category ? '/categories/' + category.id : '/categories' %>" method="POST" style="max-width: 600px;">
       <div class="form-group">
         <label for="name">Nama Kategori <span style="color:red">*</span></label>

@@ -16,7 +16,7 @@ class ProductController {
         page: parseInt(page) || 1,
         limit: 20,
       });
-      const categories = await categoryService.getAllActive();
+      const categories = await categoryService.getAllActive(req.storeId);
       res.render('products/index', {
         title: 'Produk',
         products: result.data,
@@ -29,7 +29,7 @@ class ProductController {
 
   async createForm(req, res, next) {
     try {
-      const categories = await categoryService.getAllActive();
+      const categories = await categoryService.getAllActive(req.storeId);
       res.render('products/form', { title: 'Tambah Produk', product: null, categories });
     } catch (err) { next(err); }
   }
@@ -60,7 +60,7 @@ class ProductController {
     try {
       const product = await productService.getById(req.params.id);
       assertRecordStore(product, req);
-      const categories = await categoryService.getAllActive();
+      const categories = await categoryService.getAllActive(product.store_id);
       res.render('products/form', { title: 'Edit Produk', product, categories });
     } catch (err) { next(err); }
   }

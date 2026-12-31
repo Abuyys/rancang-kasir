@@ -1,9 +1,14 @@
 const pool = require('../../config/database');
 
 class CategoryRepository {
-  async findAll({ search = '', isActive = null, page = 1, limit = 20 } = {}) {
+  async findAll({ search = '', isActive = null, storeId = null, page = 1, limit = 20 } = {}) {
     let where = 'WHERE 1=1';
     const params = [];
+
+    if (storeId) {
+      where += ' AND c.store_id = ?';
+      params.push(storeId);
+    }
 
     if (search) {
       where += ' AND (c.name LIKE ? OR c.description LIKE ?)';
@@ -23,8 +28,9 @@ class CategoryRepository {
 
     const offset = (page - 1) * limit;
     const [rows] = await pool.query(
-      `SELECT c.*, COUNT(p.id) as product_count 
+      `SELECT c.*, st.name as store_name, COUNT(p.id) as product_count 
        FROM categories c 
+       LEFT JOIN stores st ON st.id = c.store_id
        LEFT JOIN products p ON p.category_id = c.id 
        ${where} 
        GROUP BY c.id 
@@ -36,17 +42,23 @@ class CategoryRepository {
     return { data: rows, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
-  async findAllActive() {
-    const [rows] = await pool.execute(
-      'SELECT id, name FROM categories WHERE is_active = TRUE ORDER BY name ASC'
-    );
+  async findAllActive(storeId = null) {
+    let sql = 'SELECT id, store_id, name FROM categories WHERE is_active = TRUE';
+    const params = [];
+    if (storeId) {
+      sql += ' AND store_id = ?';
+      params.push(storeId);
+    }
+    sql += ' ORDER BY name ASC';
+    const [rows] = await pool.execute(sql, params);
     return rows;
   }
 
   async findById(id) {
     const [rows] = await pool.query(
-      `SELECT c.*, COUNT(p.id) as product_count 
+      `SELECT c.*, st.name as store_name, COUNT(p.id) as product_count 
        FROM categories c 
+       LEFT JOIN stores st ON st.id = c.store_id
        LEFT JOIN products p ON p.category_id = c.id 
        WHERE c.id = ? 
        GROUP BY c.id`,
@@ -55,18 +67,21 @@ class CategoryRepository {
     return rows.length > 0 ? rows[0] : null;
   }
 
-  async findByName(name) {
-    const [rows] = await pool.execute(
-      'SELECT id, name FROM categories WHERE name = ?',
-      [name]
-    );
+  async findByName(name, storeId = null) {
+    let sql = 'SELECT id, store_id, name FROM categories WHERE name = ?';
+    const params = [name];
+    if (storeId) {
+      sql += ' AND store_id = ?';
+      params.push(storeId);
+    }
+    const [rows] = await pool.execute(sql, params);
     return rows.length > 0 ? rows[0] : null;
   }
 
-  async create({ name, description }) {
+  async create({ store_id, name, description }) {
     const [result] = await pool.execute(
-      'INSERT INTO categories (name, description) VALUES (?, ?)',
-      [name, description || null]
+      'INSERT INTO categories (store_id, name, description) VALUES (?, ?, ?)',
+      [store_id, name, description || null]
     );
     return result.insertId;
   }

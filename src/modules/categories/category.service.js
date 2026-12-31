@@ -5,8 +5,8 @@ class CategoryService {
     return await categoryRepository.findAll(options);
   }
 
-  async getAllActive() {
-    return await categoryRepository.findAllActive();
+  async getAllActive(storeId = null) {
+    return await categoryRepository.findAllActive(storeId);
   }
 
   async getById(id) {
@@ -17,12 +17,16 @@ class CategoryService {
     return category;
   }
 
-  async create({ name, description }) {
-    const existing = await categoryRepository.findByName(name);
-    if (existing) {
-      throw Object.assign(new Error('Nama kategori sudah digunakan.'), { statusCode: 409 });
+  async create({ name, description }, storeId = null) {
+    const resolvedStoreId = parseInt(storeId, 10);
+    if (!resolvedStoreId) {
+      throw Object.assign(new Error('Pilih toko spesifik terlebih dahulu sebelum menambah kategori.'), { statusCode: 422 });
     }
-    const id = await categoryRepository.create({ name, description });
+    const existing = await categoryRepository.findByName(name, resolvedStoreId);
+    if (existing) {
+      throw Object.assign(new Error('Nama kategori sudah digunakan di toko ini.'), { statusCode: 409 });
+    }
+    const id = await categoryRepository.create({ store_id: resolvedStoreId, name, description });
     return await categoryRepository.findById(id);
   }
 
@@ -31,9 +35,9 @@ class CategoryService {
     if (!category) {
       throw Object.assign(new Error('Kategori tidak ditemukan.'), { statusCode: 404 });
     }
-    const existing = await categoryRepository.findByName(name);
+    const existing = await categoryRepository.findByName(name, category.store_id);
     if (existing && existing.id !== parseInt(id)) {
-      throw Object.assign(new Error('Nama kategori sudah digunakan.'), { statusCode: 409 });
+      throw Object.assign(new Error('Nama kategori sudah digunakan di toko ini.'), { statusCode: 409 });
     }
     await categoryRepository.update(id, { name, description });
     return await categoryRepository.findById(id);

@@ -1,4 +1,5 @@
 const productRepository = require('./product.repository');
+const categoryRepository = require('../categories/category.repository');
 const eanHelper = require('../../utils/ean13');
 const { logActivity } = require('../../utils/audit-log');
 
@@ -11,6 +12,10 @@ class ProductService {
     const product = await productRepository.findById(id);
     if (!product) {
       throw Object.assign(new Error('Produk tidak ditemukan.'), { statusCode: 404 });
+    }
+    const category = await categoryRepository.findById(data.category_id);
+    if (!category || Number(category.store_id) !== Number(product.store_id)) {
+      throw Object.assign(new Error('Kategori tidak ditemukan di toko produk ini.'), { statusCode: 422 });
     }
     return product;
   }
@@ -33,6 +38,11 @@ class ProductService {
       throw Object.assign(new Error('Pilih toko spesifik terlebih dahulu sebelum menambah produk.'), { statusCode: 422 });
     }
     data.store_id = resolvedStoreId;
+
+    const category = await categoryRepository.findById(data.category_id);
+    if (!category || Number(category.store_id) !== resolvedStoreId) {
+      throw Object.assign(new Error('Kategori tidak ditemukan di toko ini.'), { statusCode: 422 });
+    }
 
     const existingSku = await productRepository.findBySku(data.sku, resolvedStoreId);
     if (existingSku) {
@@ -87,6 +97,10 @@ class ProductService {
     const product = await productRepository.findById(id);
     if (!product) {
       throw Object.assign(new Error('Produk tidak ditemukan.'), { statusCode: 404 });
+    }
+    const category = await categoryRepository.findById(data.category_id);
+    if (!category || Number(category.store_id) !== Number(product.store_id)) {
+      throw Object.assign(new Error('Kategori tidak ditemukan di toko produk ini.'), { statusCode: 422 });
     }
     const existingSku = await productRepository.findBySku(data.sku, product.store_id);
     if (existingSku && existingSku.id !== parseInt(id)) {
@@ -150,6 +164,10 @@ class ProductService {
     const product = await productRepository.findById(id);
     if (!product) {
       throw Object.assign(new Error('Produk tidak ditemukan.'), { statusCode: 404 });
+    }
+    const category = await categoryRepository.findById(data.category_id);
+    if (!category || Number(category.store_id) !== Number(product.store_id)) {
+      throw Object.assign(new Error('Kategori tidak ditemukan di toko produk ini.'), { statusCode: 422 });
     }
     const newStatus = !product.is_active;
     await productRepository.updateStatus(id, newStatus);

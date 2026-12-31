@@ -1,4 +1,5 @@
 const categoryService = require('./category.service');
+const { assertRecordStore } = require('../../middlewares/store.middleware');
 
 class CategoryController {
   async index(req, res, next) {
@@ -6,7 +7,7 @@ class CategoryController {
       const { search, status, page } = req.query;
       const isActive = status === 'active' ? true : status === 'inactive' ? false : null;
       const result = await categoryService.getAll({
-        search, isActive, page: parseInt(page) || 1, limit: 20,
+        search, isActive, storeId: req.storeId, page: parseInt(page) || 1, limit: 20,
       });
       res.render('categories/index', {
         title: 'Kategori', categories: result.data,
@@ -23,11 +24,11 @@ class CategoryController {
   async create(req, res, next) {
     try {
       const { name, description } = req.body;
-      await categoryService.create({ name, description });
+      await categoryService.create({ name, description }, req.storeId);
       req.session.success_msg = 'Kategori berhasil ditambahkan.';
       return res.redirect('/categories');
     } catch (err) {
-      if (err.statusCode === 409) {
+      if ([409, 422].includes(err.statusCode)) {
         req.session.error_msg = err.message;
         return res.redirect('/categories/create');
       }
@@ -38,12 +39,15 @@ class CategoryController {
   async editForm(req, res, next) {
     try {
       const category = await categoryService.getById(req.params.id);
+      assertRecordStore(category, req);
       res.render('categories/form', { title: 'Edit Kategori', category });
     } catch (err) { next(err); }
   }
 
   async update(req, res, next) {
     try {
+      const existing = await categoryService.getById(req.params.id);
+      assertRecordStore(existing, req);
       const { name, description } = req.body;
       await categoryService.update(req.params.id, { name, description });
       req.session.success_msg = 'Kategori berhasil diperbarui.';
@@ -59,6 +63,8 @@ class CategoryController {
 
   async toggleStatus(req, res, next) {
     try {
+      const existing = await categoryService.getById(req.params.id);
+      assertRecordStore(existing, req);
       await categoryService.toggleStatus(req.params.id);
       req.session.success_msg = 'Status kategori berhasil diubah.';
     } catch (err) {
@@ -73,7 +79,7 @@ class CategoryController {
       const { search, status, page, limit } = req.query;
       const isActive = status === 'active' ? true : status === 'inactive' ? false : null;
       const result = await categoryService.getAll({
-        search, isActive, page: parseInt(page) || 1, limit: parseInt(limit) || 20,
+        search, isActive, storeId: req.storeId, page: parseInt(page) || 1, limit: parseInt(limit) || 20,
       });
       res.json({ success: true, data: result });
     } catch (err) { next(err); }
@@ -81,7 +87,7 @@ class CategoryController {
 
   async apiCreate(req, res) {
     try {
-      const category = await categoryService.create(req.body);
+      const category = await categoryService.create(req.body, req.storeId);
       res.status(201).json({ success: true, message: 'Kategori berhasil ditambahkan.', data: category });
     } catch (err) {
       res.status(err.statusCode || 500).json({ success: false, message: err.message });
@@ -90,6 +96,8 @@ class CategoryController {
 
   async apiUpdate(req, res) {
     try {
+      const existing = await categoryService.getById(req.params.id);
+      assertRecordStore(existing, req);
       const category = await categoryService.update(req.params.id, req.body);
       res.json({ success: true, message: 'Kategori berhasil diperbarui.', data: category });
     } catch (err) {
@@ -99,6 +107,8 @@ class CategoryController {
 
   async apiToggleStatus(req, res) {
     try {
+      const existing = await categoryService.getById(req.params.id);
+      assertRecordStore(existing, req);
       const category = await categoryService.toggleStatus(req.params.id);
       res.json({ success: true, message: 'Status kategori berhasil diubah.', data: category });
     } catch (err) {
