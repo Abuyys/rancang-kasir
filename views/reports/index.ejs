@@ -801,6 +801,46 @@
     </div>
   </section>
 
+  <%
+    const pmList = (typeof paymentMethods !== 'undefined' && Array.isArray(paymentMethods)) ? paymentMethods : [];
+    const pmGrandTotal = pmList.reduce((acc, pm) => acc + (Number(pm.total_amount) || 0), 0);
+    const pmIcons = { cash: 'cash', debit: 'card', qris: 'qr', transfer: 'bank', credit: 'card', other: 'cash' };
+  %>
+  <section class="rpt-panel" aria-label="Total uang per metode pembayaran">
+    <div class="rpt-panel-head">
+      <h2><span aria-hidden="true"><%- icon('cash') %></span> Total Uang per Metode Pembayaran</h2>
+      <span class="rpt-tag rpt-tag-green">Total <%= fmtRp(pmGrandTotal) %></span>
+    </div>
+    <% if (pmList.length > 0) { %>
+      <div class="rpt-row-list">
+        <% pmList.forEach(pm => { %>
+          <% const pmShare = pmGrandTotal > 0 ? Math.min(100, Math.max(0, ((Number(pm.total_amount) || 0) / pmGrandTotal) * 100)) : 0; %>
+          <div class="rpt-row-item">
+            <div class="rpt-row-top">
+              <span class="rpt-row-name">
+                <span aria-hidden="true"><%- icon(pmIcons[pm.method] || 'cash') %></span>
+                <span><%= pm.label %></span>
+              </span>
+              <span class="rpt-row-amount rpt-amount-profit"><%= fmtRp(pm.total_amount) %></span>
+            </div>
+            <div class="rpt-progress-track">
+              <div class="rpt-progress-fill rpt-fill-green" style="width:<%= pmShare.toFixed(1) %>%"></div>
+            </div>
+            <div class="rpt-row-sub">
+              <span><%= pm.transaction_count %> transaksi</span>
+              <span><%= pmShare.toFixed(1) %>% dari total penerimaan</span>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="rpt-empty">
+        <div class="rpt-empty-icon" aria-hidden="true"><%- icon('cash') %></div>
+        <p>Belum ada pembayaran tercatat pada periode ini.</p>
+      </div>
+    <% } %>
+  </section>
+
   <div class="rpt-split">
     <section class="rpt-panel">
       <div class="rpt-panel-head">

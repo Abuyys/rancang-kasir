@@ -13,8 +13,20 @@
         <tr><th>Modal Awal</th><td>Rp <%= new Intl.NumberFormat('id-ID').format(shift.opening_cash) %></td></tr>
         <tr><th>Total Penjualan</th><td>Rp <%= new Intl.NumberFormat('id-ID').format(summary.totalSales) %></td></tr>
         <tr><th>Jumlah Transaksi</th><td><%= summary.transactionCount %></td></tr>
-        <tr><th>Penjualan Tunai</th><td>Rp <%= new Intl.NumberFormat('id-ID').format(summary.totalCash) %></td></tr>
-        <tr style="font-weight:bold;font-size:1.1rem"><th>Kas Diharapkan</th><td>Rp <%= new Intl.NumberFormat('id-ID').format(closingCashExpected) %></td></tr>
+        <% if (summary.paymentBreakdown && summary.paymentBreakdown.length > 0) { %>
+          <% summary.paymentBreakdown.forEach(pm => { %>
+            <tr>
+              <th>Penjualan <%= pm.label %></th>
+              <td>
+                Rp <%= new Intl.NumberFormat('id-ID').format(pm.total) %>
+                <small class="text-muted">(<%= pm.count %> transaksi)</small>
+              </td>
+            </tr>
+          <% }); %>
+        <% } else { %>
+          <tr><th>Penjualan Tunai</th><td>Rp <%= new Intl.NumberFormat('id-ID').format(summary.totalCash) %></td></tr>
+        <% } %>
+        <tr style="font-weight:bold;font-size:1.1rem"><th>Kas Diharapkan <small class="text-muted" style="font-weight:400">(Modal + Tunai)</small></th><td>Rp <%= new Intl.NumberFormat('id-ID').format(closingCashExpected) %></td></tr>
       </table>
     </div>
   </div>

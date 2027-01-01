@@ -101,20 +101,33 @@
         }
         const s = data.data || {};
         const errs = Array.isArray(s.errors) ? s.errors : [];
+        const touched = (s.imported || 0) + (s.updated || 0);
+        // Clear file input immediately so accidental double-click cannot re-submit the same CSV
+        fileInput.value = '';
+
+        if (errs.length === 0) {
+          let alertMsg = data.message + '\nSemua data sudah berhasil masuk.';
+          if (s.createdCategories > 0) {
+            alertMsg += `\nKategori baru dibuat otomatis: ${s.createdCategories}`;
+          }
+          alert(alertMsg);
+          closeModal();
+          if (touched > 0) window.location.reload();
+          return;
+        }
+
         let html = `<strong>${esc(data.message)}</strong>`;
         if (s.createdCategories > 0) {
           html += `<br>Kategori baru dibuat otomatis: ${s.createdCategories}`;
         }
-        if (errs.length > 0) {
-          html += '<ul style="margin:0.5rem 0 0 1.1rem;padding:0;max-height:140px;overflow-y:auto;">';
-          errs.slice(0, 30).forEach(er => {
-            html += `<li>Baris ${esc(er.row)}: ${esc(er.message)}</li>`;
-          });
-          if (errs.length > 30) html += `<li>...dan ${errs.length - 30} baris lainnya.</li>`;
-          html += '</ul>';
-        }
-        showResult(errs.length === 0, html);
-        if ((s.imported || 0) > 0 || (s.updated || 0) > 0) {
+        html += '<ul style="margin:0.5rem 0 0 1.1rem;padding:0;max-height:140px;overflow-y:auto;">';
+        errs.slice(0, 30).forEach(er => {
+          html += `<li>Baris ${esc(er.row)}: ${esc(er.message)}</li>`;
+        });
+        if (errs.length > 30) html += `<li>...dan ${errs.length - 30} baris lainnya.</li>`;
+        html += '</ul>';
+        showResult(false, html);
+        if (touched > 0) {
           reloadBtn.style.display = 'inline-flex';
         }
       } catch (err) {

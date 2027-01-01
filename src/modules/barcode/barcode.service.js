@@ -28,19 +28,23 @@ class BarcodeService {
   }
 
   /**
-   * Preview next internal EAN-13 barcode for a new product
+   * Generate a random internal EAN-13 barcode guaranteed unused across all products (active & inactive)
    */
-  async previewNextInternalBarcode(storeId = null) {
-    let nextId = await barcodeRepo.getNextProductId();
-    let barcode = eanHelper.generateInternalEan13(nextId);
-    let existing = await barcodeRepo.findByBarcode(barcode, null, storeId);
-    while (existing) {
-      nextId++;
-      barcode = eanHelper.generateInternalEan13(nextId);
-      existing = await barcodeRepo.findByBarcode(barcode, null, storeId);
+  async generateUniqueRandomBarcode(excludeId = null) {
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const candidate = eanHelper.generateRandomInternalEan13();
+      const existing = await barcodeRepo.findByBarcode(candidate, excludeId, null);
+      if (!existing) return candidate;
     }
+    throw Object.assign(new Error('Gagal membuat barcode unik. Silakan coba lagi.'), { statusCode: 500 });
+  }
+
+  /**
+   * Preview random unused internal EAN-13 barcode for a new product
+   */
+  async previewNextInternalBarcode() {
+    const barcode = await this.generateUniqueRandomBarcode();
     return {
-      suggestedId: nextId,
       barcode,
       type: 'ean13',
       source: 'internal',
@@ -48,7 +52,7 @@ class BarcodeService {
   }
 
   /**
-   * Generate internal EAN-13 barcode for a single product
+   * Generate random internal EAN-13 barcode for a single product
    */
   async generateInternalBarcode(productId, userId = null, ipAddress = null) {
     const product = await barcodeRepo.findById(productId);
@@ -56,17 +60,7 @@ class BarcodeService {
       throw Object.assign(new Error('Produk tidak ditemukan.'), { statusCode: 404 });
     }
 
-    // Generate EAN-13 internal barcode: 200 + 9-digit padded ID + check digit
-    const generatedBarcode = eanHelper.generateInternalEan13(product.id);
-
-    // Verify uniqueness within the product's store
-    const existing = await barcodeRepo.findByBarcode(generatedBarcode, product.id, product.store_id);
-    if (existing) {
-      throw Object.assign(
-        new Error(`Barcode internal ${generatedBarcode} sudah digunakan oleh produk "${existing.name}" di toko ini.`),
-        { statusCode: 409 }
-      );
-    }
+    const generatedBarcode = await this.generateUniqueRandomBarcode(product.id);
 
     const oldBarcode = product.barcode;
     const now = new Date();
@@ -108,13 +102,7 @@ class BarcodeService {
 
     for (const prod of productsWithoutBarcode) {
       try {
-        const barcode = eanHelper.generateInternalEan13(prod.id);
-        const existing = await barcodeRepo.findByBarcode(barcode, prod.id, prod.store_id);
-
-        if (existing) {
-          errors.push({ id: prod.id, name: prod.name, reason: 'Collision with existing barcode' });
-          continue;
-        }
+        const barcode = await this.generateUniqueRandomBarcode(prod.id);
 
         await barcodeRepo.updateBarcode(prod.id, {
           barcode,
@@ -214,7 +202,7 @@ class BarcodeService {
   /**
    * Render barcode as SVG string or PNG Buffer using bwip-js
    */
-  async renderBarcode({ text, type = null, format = 'svg', scale = 2, height = 10, includetext = true, textyoffset = -6 }) {
+  async renderBarcode({ text, type = null, format = 'svg', scale = 3, height = 14, includetext = true, textyoffset = null }) {
     if (!text || typeof text !== 'string') {
       throw Object.assign(new Error('Teks barcode wajib diisi.'), { statusCode: 400 });
     }
@@ -222,7 +210,6 @@ class BarcodeService {
     const cleanedText = text.trim();
     const detectedType = type || eanHelper.detectBarcodeType(cleanedText) || 'code128';
 
-    // Map to bwip-js bcid identifier
     let bcid = 'code128';
     switch (detectedType) {
       case 'ean13':
@@ -243,20 +230,26 @@ class BarcodeService {
         break;
     }
 
-    const parsedOffset = parseInt(textyoffset, 10);
-    const finalOffset = isNaN(parsedOffset) ? -6 : parsedOffset;
-
+    const isGs1Retail = ['ean13', 'ean8', 'upca', 'upce'].includes(bcid);
     const options = {
       bcid,
       text: cleanedText,
-      scale: parseInt(scale, 10) || 2,
-      height: parseInt(height, 10) || 10,
+      scale: parseInt(scale, 10) || 3,
+      height: parseInt(height, 10) || 14,
       includetext: Boolean(includetext),
-      textxalign: 'center',
+      // Quiet zone and crisp white background required by laser/camera scanners
+      paddingwidth: 10,
+      paddingheight: 3,
+      backgroundcolor: 'ffffff',
+      barcolor: '000000',
+      textcolor: '000000',
     };
 
-    if (options.includetext) {
-      options.textyoffset = finalOffset;
+    if (options.includetext && !isGs1Retail) {
+      // Keep native GS1 digit gaps for EAN/UPC so digits never collide with guard bars
+      const parsedOffset = textyoffset !== null && textyoffset !== undefined ? parseInt(textyoffset, 10) : NaN;
+      options.textxalign = 'center';
+      options.textyoffset = isNaN(parsedOffset) ? -2 : parsedOffset;
     }
 
     if (format === 'png') {

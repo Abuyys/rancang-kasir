@@ -8,7 +8,7 @@ const createProductValidation = [
   body('unit').optional({ checkFalsy: true }).trim().isLength({ max: 30 }).withMessage('Satuan maksimal 30 karakter.'),
   body('cost_price').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Harga modal tidak boleh negatif.'),
   body('selling_price').notEmpty().withMessage('Harga jual wajib diisi.').isFloat({ min: 0.01 }).withMessage('Harga jual harus lebih dari 0.'),
-  body('min_stock').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Stok minimum tidak boleh negatif.'),
+  body('min_stock').optional({ checkFalsy: true }).isFloat({ min: 2 }).withMessage('Stok minimum tidak boleh kurang dari 2.'),
 ];
 
 const updateProductValidation = [...createProductValidation];

@@ -20,8 +20,9 @@ class ReportService {
   async getReportData({ startDate, endDate, storeId = null }) {
     const dates = this.getDateRangeDefaults(startDate, endDate);
 
-    const [summary, cashiers, products, purchases, returns, expensesByCategory, recentExpenses] = await Promise.all([
+    const [summary, paymentMethods, cashiers, products, purchases, returns, expensesByCategory, recentExpenses] = await Promise.all([
       reportRepository.getPeriodSummary(dates.startDate, dates.endDate, storeId),
+      reportRepository.getSalesByPaymentMethod(dates.startDate, dates.endDate, storeId),
       reportRepository.getSalesByCashier(dates.startDate, dates.endDate, storeId),
       reportRepository.getProductPerformance(dates.startDate, dates.endDate, 20, storeId),
       reportRepository.getPurchasesSummary(dates.startDate, dates.endDate, 20, storeId),
@@ -33,6 +34,7 @@ class ReportService {
     return {
       dates,
       summary,
+      paymentMethods,
       cashiers,
       products,
       purchases,

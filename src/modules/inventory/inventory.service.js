@@ -93,7 +93,7 @@ class InventoryService {
     const headers = ['SKU', 'Barcode', 'Nama Produk', 'Kategori', 'Satuan', 'Stok', 'Stok Minimum'];
     const data = rows.length > 0
       ? rows.map(p => [p.sku, csvTextCell(p.barcode), p.name, p.category_name || '', p.unit || 'pcs', formatCleanNumber(p.stock), formatCleanNumber(p.min_stock)])
-      : [['PRD-0001', '', 'Contoh Produk', 'Makanan', 'pcs', 20, 10]];
+      : [['PRD-0001', '', 'Contoh Produk', 'Makanan', 'pcs', 20, 2]];
     return {
       csv: buildCsv(headers, data),
       filename: 'template-update-stok.csv',
@@ -129,8 +129,8 @@ class InventoryService {
 
           const minStockRaw = pickField(data, ['min_stock', 'min_stok', 'stok_minimum']);
           const newMinStock = minStockRaw === '' ? null : parseNumber(minStockRaw, NaN);
-          if (newMinStock !== null && (!Number.isFinite(newMinStock) || newMinStock < 0)) {
-            throw new Error('Stok minimum tidak valid (harus angka >= 0).');
+          if (newMinStock !== null && (!Number.isFinite(newMinStock) || newMinStock < 2)) {
+            throw new Error('Stok minimum tidak boleh kurang dari 2.');
           }
 
           await conn.beginTransaction();

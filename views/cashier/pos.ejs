@@ -461,6 +461,17 @@
     font-weight: 600;
   }
 
+  /* Hide browser up/down spinner arrows on POS number inputs (diskon & uang diterima) */
+  .pos-container input[type="number"]::-webkit-outer-spin-button,
+  .pos-container input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .pos-container input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
   /* Big Primary Pay Button */
   .btn-initial-pay {
     width: 100%;
@@ -1145,6 +1156,10 @@
             <input type="number" id="discountInput" value="0" min="0" step="500">
           </div>
         </div>
+        <div class="total-row">
+          <label for="transactionDateInput" style="margin:0;font-weight:600;color:var(--text-muted)">Tanggal</label>
+          <input type="date" id="transactionDateInput" class="form-control" title="Ubah jika input transaksi susulan hari sebelumnya" style="width:auto;min-height:34px;padding:0.2rem 0.45rem;font-size:max(16px, 0.85rem);font-weight:600">
+        </div>
         <div class="total-row grand">
           <span>TOTAL</span>
           <span id="cartTotal">Rp 0</span>
@@ -1672,11 +1687,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function launchPosScanner(cameraSource) {
-    posHtml5QrCode = new Html5Qrcode("posCamReader");
+    const fmts = window.Html5QrcodeSupportedFormats;
+    posHtml5QrCode = new Html5Qrcode("posCamReader", fmts ? {
+      formatsToSupport: [fmts.EAN_13, fmts.EAN_8, fmts.UPC_A, fmts.UPC_E, fmts.CODE_128, fmts.QR_CODE]
+    } : undefined);
     const scanConfig = {
       fps: 15,
-      qrbox: { width: 260, height: 160 },
-      aspectRatio: 1.0,
+      qrbox: (vw, vh) => ({
+        width: Math.min(Math.floor(vw * 0.85), 320),
+        height: Math.min(Math.floor(vh * 0.45), 140)
+      }),
       experimentalFeatures: {
         useBarCodeDetectorIfSupported: true
       }
@@ -2013,6 +2033,7 @@ document.addEventListener('DOMContentLoaded', () => {
           paid_amount: selectedMethod === 'cash' ? paidAmountInput.value : getTotal(),
           discount: getDiscount(),
           reference_number: document.getElementById('refInput')?.value || '',
+          transaction_date: txDateInput ? txDateInput.value : '',
         }),
       });
 
@@ -2073,10 +2094,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('newTransactionBtn').addEventListener('click', resetNewTransaction);
 
+  function getLocalTodayIso() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  const txDateInput = document.getElementById('transactionDateInput');
+  if (txDateInput) {
+    const todayIso = getLocalTodayIso();
+    txDateInput.value = todayIso;
+    txDateInput.max = todayIso;
+  }
+
   function resetNewTransaction() {
     cart = [];
     renderCart();
     discountInput.value = 0;
+    if (txDateInput) {
+      const todayIso = getLocalTodayIso();
+      txDateInput.value = todayIso;
+      txDateInput.max = todayIso;
+    }
     cancelPayment();
     document.getElementById('receiptModal').style.display = 'none';
     searchInput.value = '';

@@ -2,6 +2,36 @@ const pool = require('../../config/database');
 const saleRepository = require('./sale.repository');
 const { generateInvoiceNumber } = require('../../utils/invoice-number');
 
+function resolveTransactionDateTime(rawDate) {
+  if (!rawDate || String(rawDate).trim() === '') return null;
+  const dateStr = String(rawDate).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    throw Object.assign(new Error('Format tanggal transaksi tidak valid (gunakan YYYY-MM-DD).'), { statusCode: 422 });
+  }
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const check = new Date(Date.UTC(y, m - 1, d));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) {
+    throw Object.assign(new Error('Tanggal transaksi tidak valid.'), { statusCode: 422 });
+  }
+  const nowParts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+  }).formatToParts(new Date());
+  const part = (t) => nowParts.find(p => p.type === t)?.value || '00';
+  const todayStr = `${part('year')}-${part('month')}-${part('day')}`;
+  if (dateStr > todayStr) {
+    throw Object.assign(new Error('Tanggal transaksi tidak boleh di masa depan.'), { statusCode: 422 });
+  }
+  if (dateStr === todayStr) return null;
+  const hh = part('hour') === '24' ? '00' : part('hour');
+  return {
+    dateStr,
+    compact: dateStr.replace(/-/g, ''),
+    mysqlDateTime: `${dateStr} ${hh}:${part('minute')}:${part('second')}`,
+  };
+}
+
 class SaleService {
   async getAll(options) {
     return await saleRepository.findAll(options);
@@ -17,10 +47,11 @@ class SaleService {
    * Process checkout - ATOMIC TRANSACTION
    * Validates stock, saves sale + items + payment + stock movements in ONE transaction
    */
-  async checkout({ items, payment_method, paid_amount, discount = 0, reference_number }, userId, shiftId) {
+  async checkout({ items, payment_method, paid_amount, discount = 0, reference_number, transaction_date = null }, userId, shiftId) {
     if (!items || items.length === 0) {
       throw Object.assign(new Error('Keranjang kosong.'), { statusCode: 422 });
     }
+    const backdate = resolveTransactionDateTime(transaction_date);
 
     const conn = await pool.getConnection();
     try {
@@ -38,8 +69,8 @@ class SaleService {
       const shift = shiftRows[0];
       const storeId = Number(shift.store_id);
 
-      // 2. Generate invoice number scoped to shift's store
-      const invoiceNumber = await generateInvoiceNumber(conn, storeId);
+      // 2. Generate invoice number scoped to shift's store (and backdate if provided)
+      const invoiceNumber = await generateInvoiceNumber(conn, storeId, backdate ? backdate.compact : null);
 
       // 3. Process each item - validate store ownership and stock with row locking
       let subtotal = 0;
@@ -90,10 +121,12 @@ class SaleService {
         await conn.execute('UPDATE products SET stock = ? WHERE id = ?', [stockAfter, product.id]);
 
         // Record stock movement
+        const moveParams = [storeId, product.id, userId, -qty, stockBefore, stockAfter, `Penjualan ${invoiceNumber}`];
+        if (backdate) moveParams.push(backdate.mysqlDateTime);
         await conn.execute(
           `INSERT INTO stock_movements (store_id, product_id, user_id, movement_type, quantity_change, stock_before, stock_after, reference_type, reference_id, note, created_at)
-           VALUES (?, ?, ?, 'sale', ?, ?, ?, 'sale', NULL, ?, NOW())`,
-          [storeId, product.id, userId, -qty, stockBefore, stockAfter, `Penjualan ${invoiceNumber}`]
+           VALUES (?, ?, ?, 'sale', ?, ?, ?, 'sale', NULL, ?, ${backdate ? '?' : 'NOW()'})`,
+          moveParams
         );
       }
 
@@ -139,6 +172,7 @@ class SaleService {
         paid_amount: actualPaid,
         change_amount: changeAmount,
         payment_method,
+        created_at: backdate ? backdate.mysqlDateTime : null,
       });
 
       // 7. Create sale items
@@ -152,6 +186,7 @@ class SaleService {
         method: payment_method,
         amount: payment_method === 'cash' ? total : actualPaid,
         reference_number: reference_number || null,
+        paid_at: backdate ? backdate.mysqlDateTime : null,
       });
 
       // Update reference_id in stock_movements for this sale

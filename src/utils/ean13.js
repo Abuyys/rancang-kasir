@@ -1,3 +1,5 @@
+const crypto = require('crypto');
+
 /**
  * EAN-13 & Barcode Utility Helper
  * Spec: barcode.md - Section 5
@@ -41,6 +43,16 @@ function generateInternalEan13(productId) {
   const twelveDigits = prefix + paddedId;
   const checkDigit = calculateEan13CheckDigit(twelveDigits);
 
+  return `${twelveDigits}${checkDigit}`;
+}
+
+/**
+ * Generate random in-store internal EAN-13 barcode (prefix 200 + 9 random digits + check digit)
+ */
+function generateRandomInternalEan13() {
+  const randomBody = String(crypto.randomInt(0, 1000000000)).padStart(9, '0');
+  const twelveDigits = `200${randomBody}`;
+  const checkDigit = calculateEan13CheckDigit(twelveDigits);
   return `${twelveDigits}${checkDigit}`;
 }
 
@@ -176,6 +188,7 @@ function validateBarcode(barcode, expectedType = null) {
 module.exports = {
   calculateEan13CheckDigit,
   generateInternalEan13,
+  generateRandomInternalEan13,
   validateEan13,
   calculateEan8CheckDigit,
   validateEan8,

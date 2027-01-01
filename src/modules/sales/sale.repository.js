@@ -86,10 +86,13 @@ class SaleRepository {
   }
 
   async createSale(conn, data) {
+    const createdAtSql = data.created_at ? '?' : 'NOW()';
+    const params = [data.store_id, data.invoice_number, data.user_id, data.shift_id, data.subtotal, data.discount, data.total, data.paid_amount, data.change_amount, data.payment_method];
+    if (data.created_at) params.push(data.created_at);
     const [result] = await conn.execute(
       `INSERT INTO sales (store_id, invoice_number, user_id, shift_id, subtotal, discount, tax, total, paid_amount, change_amount, payment_method, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'completed', NOW())`,
-      [data.store_id, data.invoice_number, data.user_id, data.shift_id, data.subtotal, data.discount, data.total, data.paid_amount, data.change_amount, data.payment_method]
+       VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'completed', ${createdAtSql})`,
+      params
     );
     return result.insertId;
   }
@@ -103,9 +106,12 @@ class SaleRepository {
   }
 
   async createPayment(conn, data) {
+    const paidAtSql = data.paid_at ? '?' : 'NOW()';
+    const params = [data.sale_id, data.method, data.amount, data.reference_number || null];
+    if (data.paid_at) params.push(data.paid_at);
     await conn.execute(
-      'INSERT INTO payments (sale_id, method, amount, reference_number, paid_at) VALUES (?, ?, ?, ?, NOW())',
-      [data.sale_id, data.method, data.amount, data.reference_number || null]
+      `INSERT INTO payments (sale_id, method, amount, reference_number, paid_at) VALUES (?, ?, ?, ?, ${paidAtSql})`,
+      params
     );
   }
 

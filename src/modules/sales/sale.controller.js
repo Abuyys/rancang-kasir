@@ -37,6 +37,7 @@ class SaleController {
         paid_amount: req.body.paid_amount,
         discount: req.body.discount,
         reference_number: req.body.reference_number,
+        transaction_date: req.body.transaction_date,
       }, req.session.user.id, openShift.id);
 
       res.json({ success: true, message: 'Transaksi berhasil!', data: sale });

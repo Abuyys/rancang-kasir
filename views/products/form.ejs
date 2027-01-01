@@ -106,9 +106,13 @@
       <div class="form-row">
         <div class="form-group" style="flex:1">
           <label for="min_stock">Stok Minimum</label>
-          <input type="number" id="min_stock" name="min_stock" class="form-control" step="1" min="0" placeholder="10" value="<%= product ? product.min_stock : 10 %>">
+          <div style="display:flex;align-items:stretch;gap:0.4rem">
+            <button type="button" class="btn btn-secondary" id="btnMinStockMinus" aria-label="Kurangi stok minimum" style="min-width:44px;min-height:44px;padding:0;font-size:1.15rem;font-weight:800">-</button>
+            <input type="number" id="min_stock" name="min_stock" class="form-control" step="1" min="2" placeholder="2" value="<%= product ? Math.max(2, Number(product.min_stock) || 2) : 2 %>" style="text-align:center;font-weight:700;min-height:44px">
+            <button type="button" class="btn btn-secondary" id="btnMinStockPlus" aria-label="Tambah stok minimum" style="min-width:44px;min-height:44px;padding:0;font-size:1.15rem;font-weight:800">+</button>
+          </div>
           <small class="text-muted" style="font-size:0.75rem;display:block;margin-top:0.25rem">
-            Default 10, tetap bisa diubah di bawah 10 (mis. 0 atau 5) maupun di atasnya.
+            Default 2 (tidak boleh kurang dari 2). Bisa pakai tombol - / + atau ketik manual.
           </small>
         </div>
         <div class="form-group" style="flex:1">
@@ -215,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
     svgContainer.innerHTML = '<span style="color:#94a3b8;font-size:0.85rem">Memuat...</span>';
 
     try {
-      const res = await fetch(`/api/barcode/render?text=${encodeURIComponent(val)}&format=svg&scale=2&height=12`);
+      const res = await fetch(`/api/barcode/render?text=${encodeURIComponent(val)}&format=svg&scale=3&height=14`);
       if (res.ok) {
         const svgText = await res.text();
         svgContainer.innerHTML = svgText;
@@ -372,11 +376,16 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    html5QrCode = new Html5Qrcode("camReader");
+    const fmts = window.Html5QrcodeSupportedFormats;
+    html5QrCode = new Html5Qrcode("camReader", fmts ? {
+      formatsToSupport: [fmts.EAN_13, fmts.EAN_8, fmts.UPC_A, fmts.UPC_E, fmts.CODE_128, fmts.QR_CODE]
+    } : undefined);
     const config = {
       fps: 15,
-      qrbox: { width: 260, height: 160 },
-      aspectRatio: 1.0,
+      qrbox: (vw, vh) => ({
+        width: Math.min(Math.floor(vw * 0.85), 320),
+        height: Math.min(Math.floor(vh * 0.45), 140)
+      }),
       experimentalFeatures: {
         useBarCodeDetectorIfSupported: true
       }
@@ -435,5 +444,37 @@ document.addEventListener('DOMContentLoaded', () => {
       }).catch(() => {});
     }
   });
+
+  // --- Min Stock Stepper (minimum 2, manual input allowed) ---
+  const minStockInput = document.getElementById('min_stock');
+  const btnMinMinus = document.getElementById('btnMinStockMinus');
+  const btnMinPlus = document.getElementById('btnMinStockPlus');
+  if (minStockInput && btnMinMinus && btnMinPlus) {
+    const syncMinStockBtn = () => {
+      const val = parseFloat(minStockInput.value);
+      btnMinMinus.disabled = Number.isFinite(val) && val <= 2;
+    };
+    btnMinMinus.addEventListener('click', () => {
+      const cur = parseFloat(minStockInput.value);
+      const next = Number.isFinite(cur) ? Math.max(2, cur - 1) : 2;
+      minStockInput.value = next;
+      syncMinStockBtn();
+    });
+    btnMinPlus.addEventListener('click', () => {
+      const cur = parseFloat(minStockInput.value);
+      const next = Number.isFinite(cur) ? Math.max(2, cur + 1) : 2;
+      minStockInput.value = next;
+      syncMinStockBtn();
+    });
+    minStockInput.addEventListener('input', syncMinStockBtn);
+    minStockInput.addEventListener('blur', () => {
+      const cur = parseFloat(minStockInput.value);
+      if (minStockInput.value.trim() !== '' && (!Number.isFinite(cur) || cur < 2)) {
+        minStockInput.value = 2;
+      }
+      syncMinStockBtn();
+    });
+    syncMinStockBtn();
+  }
 });
 </script>

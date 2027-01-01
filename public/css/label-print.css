@@ -400,6 +400,8 @@ body {
   max-height: 100%;
   object-fit: contain;
   display: block;
+  background: #ffffff;
+  image-rendering: crisp-edges;
 }
 
 .label-price-tag {
@@ -419,7 +421,7 @@ body {
 .size-38x25 .label-item {
   width: 38mm;
   height: 25mm;
-  padding: 1.5mm 2mm;
+  padding: 1mm 1.5mm;
 }
 .size-38x25 .label-store-name {
   font-size: 5.5pt;

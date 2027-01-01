@@ -93,6 +93,45 @@ class ReportRepository {
     };
   }
 
+  async getSalesByPaymentMethod(startDate, endDate, storeId = null) {
+    const sf = storeId ? ' AND s.store_id = ?' : '';
+    const params = storeId ? [startDate, endDate, storeId] : [startDate, endDate];
+    const [rows] = await pool.execute(
+      `SELECT p.method,
+              COALESCE(SUM(p.amount), 0) as total_amount,
+              COUNT(DISTINCT s.id) as transaction_count
+       FROM payments p
+       JOIN sales s ON s.id = p.sale_id
+       WHERE s.status != 'cancelled'
+         AND DATE(s.created_at) >= ?
+         AND DATE(s.created_at) <= ?${sf}
+       GROUP BY p.method`,
+      params
+    );
+    const labels = {
+      cash: 'Tunai',
+      debit: 'Debit',
+      qris: 'QRIS',
+      transfer: 'Transfer',
+      credit: 'Kredit',
+      other: 'Lainnya',
+    };
+    const byMethod = new Map(rows.map(r => [r.method, {
+      method: r.method,
+      label: labels[r.method] || r.method,
+      total_amount: parseFloat(r.total_amount) || 0,
+      transaction_count: parseInt(r.transaction_count, 10) || 0,
+    }]));
+    const core = ['cash', 'debit', 'qris', 'transfer'].map(m => byMethod.get(m) || {
+      method: m,
+      label: labels[m],
+      total_amount: 0,
+      transaction_count: 0,
+    });
+    const extras = [...byMethod.values()].filter(r => !['cash', 'debit', 'qris', 'transfer'].includes(r.method) && (r.total_amount > 0 || r.transaction_count > 0));
+    return [...core, ...extras];
+  }
+
   async getSalesByCashier(startDate, endDate, storeId = null) {
     const sf = storeId ? ' AND s.store_id = ?' : '';
     const params = storeId ? [startDate, endDate, storeId] : [startDate, endDate];

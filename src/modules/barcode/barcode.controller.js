@@ -131,10 +131,10 @@ class BarcodeController {
     try {
       const id = req.params.id;
       const format = (req.query.format || 'svg').toLowerCase();
-      const scale = parseInt(req.query.scale, 10) || 2;
-      const height = parseInt(req.query.height, 10) || 10;
+      const scale = parseInt(req.query.scale, 10) || 3;
+      const height = parseInt(req.query.height, 10) || 14;
       const includetext = req.query.includetext !== 'false';
-      const textyoffset = req.query.textyoffset !== undefined ? parseInt(req.query.textyoffset, 10) : -6;
+      const textyoffset = req.query.textyoffset !== undefined ? parseInt(req.query.textyoffset, 10) : null;
 
       const product = await barcodeRepo.findById(id);
       if (!product) {
@@ -183,10 +183,10 @@ class BarcodeController {
 
       const format = (req.query.format || 'svg').toLowerCase();
       const type = req.query.type || null;
-      const scale = parseInt(req.query.scale, 10) || 2;
-      const height = parseInt(req.query.height, 10) || 10;
+      const scale = parseInt(req.query.scale, 10) || 3;
+      const height = parseInt(req.query.height, 10) || 14;
       const includetext = req.query.includetext !== 'false';
-      const textyoffset = req.query.textyoffset !== undefined ? parseInt(req.query.textyoffset, 10) : -6;
+      const textyoffset = req.query.textyoffset !== undefined ? parseInt(req.query.textyoffset, 10) : null;
 
       const rendered = await barcodeService.renderBarcode({
         text,

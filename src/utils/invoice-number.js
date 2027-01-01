@@ -20,7 +20,7 @@ async function nextSequence(connOrPool, table, column, prefix) {
   const [rows] = await connOrPool.query(
     `SELECT ${column} FROM ${table}
      WHERE ${column} LIKE ?
-     ORDER BY id DESC LIMIT 1`,
+     ORDER BY ${column} DESC LIMIT 1`,
     [`${prefix}%`]
   );
 
@@ -36,9 +36,10 @@ async function nextSequence(connOrPool, table, column, prefix) {
  * Generate unique invoice number per store (globally unique via store ID segment)
  * Format: <PREFIX>-<STORE_ID>-YYYYMMDD-XXXX
  */
-async function generateInvoiceNumber(connOrPool, storeId) {
+async function generateInvoiceNumber(connOrPool, storeId, compactDate = null) {
   const { storeId: sid, prefix: storePrefix } = await getStoreInvoicePrefix(connOrPool, storeId);
-  const prefix = `${storePrefix}-${sid}-${todayCompact()}-`;
+  const datePart = compactDate && /^\d{8}$/.test(compactDate) ? compactDate : todayCompact();
+  const prefix = `${storePrefix}-${sid}-${datePart}-`;
   return nextSequence(connOrPool, 'sales', 'invoice_number', prefix);
 }
 

@@ -54,7 +54,13 @@ class ProductService {
     }
 
     if (data.min_stock === '' || data.min_stock === null || data.min_stock === undefined) {
-      data.min_stock = 10;
+      data.min_stock = 2;
+    } else {
+      const parsedMin = parseFloat(data.min_stock);
+      if (isNaN(parsedMin) || parsedMin < 2) {
+        throw Object.assign(new Error('Stok minimum tidak boleh kurang dari 2.'), { statusCode: 422 });
+      }
+      data.min_stock = parsedMin;
     }
     if (data.barcode && String(data.barcode).trim() !== '') {
       const cleanedBarcode = String(data.barcode).trim();
@@ -117,7 +123,13 @@ class ProductService {
       throw Object.assign(new Error('SKU sudah digunakan produk lain di toko ini.'), { statusCode: 409 });
     }
     if (data.min_stock === '' || data.min_stock === null || data.min_stock === undefined) {
-      data.min_stock = product.min_stock;
+      data.min_stock = Math.max(2, parseFloat(product.min_stock) || 2);
+    } else {
+      const parsedMin = parseFloat(data.min_stock);
+      if (isNaN(parsedMin) || parsedMin < 2) {
+        throw Object.assign(new Error('Stok minimum tidak boleh kurang dari 2.'), { statusCode: 422 });
+      }
+      data.min_stock = parsedMin;
     }
 
     const oldBarcode = product.barcode;
@@ -195,7 +207,7 @@ class ProductService {
       formatCleanNumber(p.cost_price),
       formatCleanNumber(p.selling_price),
       formatCleanNumber(p.stock),
-      formatCleanNumber(p.min_stock ?? 10),
+      formatCleanNumber(p.min_stock ?? 2),
       p.is_active ? 'Aktif' : 'Nonaktif',
     ]);
     return {
@@ -207,8 +219,8 @@ class ProductService {
   getImportTemplate() {
     const headers = ['SKU', 'Barcode', 'Nama Produk', 'Kategori', 'Satuan', 'Harga Modal', 'Harga Jual', 'Stok', 'Stok Minimum', 'Status'];
     const sample = [
-      ['', csvTextCell('8998866200317'), 'Contoh Indomie Goreng', 'Makanan', 'pcs', 2800, 3500, 24, 10, 'Aktif'],
-      ['MN-001', '', 'Contoh Air Mineral 600ml', 'Minuman', 'botol', 2000, 3000, 12, 10, 'Aktif'],
+      ['', csvTextCell('8998866200317'), 'Contoh Indomie Goreng', 'Makanan', 'pcs', 2800, 3500, 24, 2, 'Aktif'],
+      ['MN-001', '', 'Contoh Air Mineral 600ml', 'Minuman', 'botol', 2000, 3000, 12, 2, 'Aktif'],
     ];
     return {
       csv: buildCsv(headers, sample),
@@ -262,9 +274,9 @@ class ProductService {
         }
 
         const minStockRaw = pickField(data, ['min_stock', 'min_stok', 'stok_minimum']);
-        const minStock = minStockRaw === '' ? 10 : parseNumber(minStockRaw, 10);
-        if (!Number.isFinite(minStock) || minStock < 0) {
-          throw new Error('Stok minimum tidak valid (harus >= 0).');
+        const minStock = minStockRaw === '' ? 2 : parseNumber(minStockRaw, 2);
+        if (!Number.isFinite(minStock) || minStock < 2) {
+          throw new Error('Stok minimum tidak boleh kurang dari 2.');
         }
 
         const rawSku = String(pickField(data, ['sku', 'kode'])).trim();
