@@ -1,5 +1,6 @@
 const inventoryService = require('./inventory.service');
 const productService = require('../products/product.service');
+const { normalizeItems } = require('./inventory.validation');
 
 class InventoryController {
   async index(req, res, next) {
@@ -34,14 +35,32 @@ class InventoryController {
   async adjustmentForm(req, res, next) {
     try {
       const productsResult = await productService.getAll({ isActive: true, storeId: req.storeId, limit: 1000 });
+      const isAdmin = req.session.user.role === 'admin';
       res.render('inventory/adjustment', {
-        title: 'Penyesuaian Stok', products: productsResult.data,
+        title: isAdmin ? 'Penyesuaian Stok' : 'Tambah Stok',
+        products: productsResult.data,
       });
     } catch (err) { next(err); }
   }
 
   async createAdjustment(req, res, next) {
     try {
+      if (req.session.user.role !== 'admin' && req.body.type !== 'in') {
+        req.session.error_msg = 'Kasir hanya dapat menambah stok (stok masuk).';
+        return res.redirect('/inventory/adjustments');
+      }
+      const items = normalizeItems(req.body.items);
+      if (items !== null) {
+        const bulk = await inventoryService.createBulkAdjustment({
+          store_id: req.storeId,
+          items,
+          type: req.body.type,
+          reason: req.body.reason,
+          user_id: req.session.user.id,
+        });
+        req.session.success_msg = `Stok ${bulk.count} produk berhasil ${req.body.type === 'in' ? 'ditambah' : 'disesuaikan'}.`;
+        return res.redirect('/inventory');
+      }
       const result = await inventoryService.createAdjustment({
         store_id: req.storeId,
         product_id: req.body.product_id,
@@ -50,7 +69,7 @@ class InventoryController {
         reason: req.body.reason,
         user_id: req.session.user.id,
       });
-      req.session.success_msg = `Stok ${result.product_name} berhasil disesuaikan. ${result.stockBefore} \u2192 ${result.stockAfter}`;
+      req.session.success_msg = `Stok ${result.product_name} berhasil ${req.body.type === 'in' ? 'ditambah' : 'disesuaikan'}. ${result.stockBefore} \u2192 ${result.stockAfter}`;
       return res.redirect('/inventory');
     } catch (err) {
       req.session.error_msg = err.message;
@@ -83,6 +102,20 @@ class InventoryController {
 
   async apiCreateAdjustment(req, res) {
     try {
+      if (req.session.user.role !== 'admin' && req.body.type !== 'in') {
+        return res.status(403).json({ success: false, message: 'Kasir hanya dapat menambah stok (stok masuk).' });
+      }
+      const items = normalizeItems(req.body.items);
+      if (items !== null) {
+        const result = await inventoryService.createBulkAdjustment({
+          store_id: req.storeId,
+          items,
+          type: req.body.type,
+          reason: req.body.reason,
+          user_id: req.session.user.id,
+        });
+        return res.json({ success: true, message: `Stok ${result.count} produk berhasil disesuaikan.`, data: result });
+      }
       const result = await inventoryService.createAdjustment({
         ...req.body, store_id: req.storeId, user_id: req.session.user.id,
       });

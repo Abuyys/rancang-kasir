@@ -56,6 +56,44 @@
   </div>
 </div>
 
+<% if (typeof paymentSummary !== 'undefined' && paymentSummary && paymentSummary.methods) { %>
+  <%
+    const pmIcons = { cash: 'cash', debit: 'card', qris: 'qr', transfer: 'bank', credit: 'card', other: 'cash' };
+    const fmtRpTrx = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0);
+  %>
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem">
+      <div>
+        <h2 style="margin:0;font-size:1rem;display:flex;align-items:center;gap:0.4rem">
+          <span aria-hidden="true"><%- icon('cash') %></span> Ringkasan per Metode Pembayaran
+        </h2>
+        <small class="text-muted">Sesuai filter aktif (transaksi dibatalkan tidak dihitung).</small>
+      </div>
+      <span class="badge badge-success" style="font-size:0.85rem;padding:0.35rem 0.7rem;font-variant-numeric:tabular-nums">
+        Total <%= fmtRpTrx(paymentSummary.grandTotal) %> (<%= paymentSummary.totalTransactions %> trx)
+      </span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:0.75rem">
+        <% paymentSummary.methods.forEach(pm => { %>
+          <div style="background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:0.8rem 0.95rem;min-width:0">
+            <div style="display:flex;align-items:center;gap:0.35rem;font-size:0.8125rem;font-weight:700;color:var(--text-muted);margin-bottom:0.25rem">
+              <span aria-hidden="true"><%- icon(pmIcons[pm.method] || 'cash') %></span>
+              <span><%= pm.label %></span>
+            </div>
+            <div style="font-size:1.1rem;font-weight:800;color:var(--text-main);font-variant-numeric:tabular-nums;overflow-wrap:anywhere">
+              <%= fmtRpTrx(pm.total_amount) %>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.15rem">
+              <%= pm.transaction_count %> transaksi
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+<% } %>
+
 <div class="card">
   <div class="card-body">
     <% if (sales.length > 0) { %>

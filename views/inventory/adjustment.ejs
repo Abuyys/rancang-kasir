@@ -1,41 +1,84 @@
 <div class="page-header">
-  <h1><%- icon('wrench') %> Penyesuaian Stok</h1>
+  <h1><%- currentUser.role === 'admin' ? icon('wrench') + ' Penyesuaian Stok' : icon('plus') + ' Tambah Stok' %></h1>
   <a href="/inventory" class="btn btn-secondary">← Kembali</a>
 </div>
 
 <style>
+.adj-form {
+  max-width: 780px;
+}
+.adj-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+.adj-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem 2.75rem;
+  gap: 0.6rem;
+  align-items: start;
+  padding: 0.75rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+.adj-row-field label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
 .product-search-wrapper {
   position: relative;
 }
 .product-search-input {
   width: 100%;
+  min-height: 44px;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border-color, #ddd);
-  border-radius: 6px;
-  font-size: 0.9rem;
-  background: var(--card-bg, #fff);
-  color: var(--text-primary, #333);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: max(16px, 0.9rem);
+  background: var(--bg-card);
+  color: var(--text-main);
   box-sizing: border-box;
-  transition: border-color 0.2s, box-shadow 0.2s;
 }
 .product-search-input:focus {
   outline: none;
-  border-color: var(--primary, #6c63ff);
-  box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--primary-soft);
 }
-.product-search-input.invalid {
-  border-color: #e74c3c !important;
-  box-shadow: 0 0 0 3px rgba(231,76,60,0.12) !important;
+.product-search-input.invalid,
+.adj-qty-input.invalid {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px var(--danger-bg) !important;
+}
+.adj-qty-input {
+  min-height: 44px;
+  font-size: max(16px, 0.95rem);
+  font-weight: 700;
+  text-align: center;
+}
+.adj-remove-btn {
+  margin-top: 1.35rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
 }
 .product-dropdown {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background: var(--card-bg, #fff);
-  border: 1px solid var(--border-color, #ddd);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.13);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
   z-index: 9999;
   max-height: 220px;
   overflow-y: auto;
@@ -49,59 +92,82 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border-bottom: 1px solid var(--border-color, #f0f0f0);
-  transition: background 0.13s;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
 }
 .product-option:last-child { border-bottom: none; }
 .product-option:hover, .product-option.active {
-  background: var(--primary, #6c63ff);
+  background: var(--primary);
   color: #fff;
 }
-.product-option .opt-sku { font-size: 0.75rem; opacity: 0.7; }
-.product-option .opt-stock { font-size: 0.75rem; opacity: 0.7; }
+.product-option .opt-meta { font-size: 0.75rem; opacity: 0.75; }
 .product-dropdown .no-result {
   padding: 0.75rem;
   text-align: center;
-  color: var(--text-muted, #999);
+  color: var(--text-muted);
   font-size: 0.875rem;
+}
+.adj-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+@media (max-width: 600px) {
+  .adj-row {
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+  }
+  .adj-row-product {
+    grid-column: 1 / -1;
+  }
+  .adj-remove-btn {
+    margin-top: 1.35rem;
+  }
 }
 </style>
 
 <div class="card">
   <div class="card-body">
-    <form action="/inventory/adjustments" method="POST" style="max-width:600px" id="adjustForm">
-      <div class="form-group">
-        <label for="product_search_adj">Produk <span style="color:red">*</span></label>
-        <div class="product-search-wrapper">
-          <input type="text" id="product_search_adj" class="product-search-input" placeholder="Cari nama / SKU produk..." autocomplete="off">
-          <div class="product-dropdown" id="adj_dropdown"></div>
-          <input type="hidden" name="product_id" id="adj_product_id">
-        </div>
-      </div>
-
+    <form action="/inventory/adjustments" method="POST" class="adj-form" id="adjustForm">
       <div class="form-row">
         <div class="form-group" style="flex:1">
           <label for="type">Tipe <span style="color:red">*</span></label>
-          <select id="type" name="type" class="form-control" required>
-            <option value="in">Stok Masuk (Tambah)</option>
-            <option value="out">Stok Keluar (Kurangi)</option>
-          </select>
+          <% if (currentUser.role === 'admin') { %>
+            <select id="type" name="type" class="form-control" required>
+              <option value="in">Stok Masuk (Tambah)</option>
+              <option value="out">Stok Keluar (Kurangi)</option>
+            </select>
+          <% } else { %>
+            <input type="text" id="type" class="form-control" value="Stok Masuk (Tambah)" readonly>
+            <input type="hidden" name="type" value="in">
+          <% } %>
         </div>
-        <div class="form-group" style="flex:1">
-          <label for="quantity">Jumlah <span style="color:red">*</span></label>
-          <input type="number" id="quantity" name="quantity" class="form-control" min="0.001" step="any" required>
+        <div class="form-group" style="flex:2">
+          <label for="reason">Alasan <span style="color:red">*</span></label>
+          <input type="text" id="reason" name="reason" class="form-control" maxlength="255" required
+            placeholder="Contoh: Barang masuk sore, kiriman supplier, dll.">
+          <small class="text-muted"><%= currentUser.role === 'admin' ? 'Alasan berlaku untuk semua barang di daftar dan tercatat di audit.' : 'Wajib diisi. Semua barang di daftar tercatat atas nama Anda untuk dipantau admin.' %></small>
         </div>
       </div>
 
-      <div class="form-group">
-        <label for="reason">Alasan <span style="color:red">*</span></label>
-        <textarea id="reason" name="reason" class="form-control" rows="3" required
-          placeholder="Contoh: Barang expired, salah hitung, kehilangan, dll."></textarea>
-        <small class="text-muted">Alasan wajib diisi untuk pencatatan audit.</small>
+      <div style="margin:0.5rem 0 0.5rem;font-weight:700;font-size:0.9rem;color:var(--text-main)">
+        Daftar Barang
+      </div>
+      <div class="adj-rows" id="adjRows"></div>
+
+      <div class="adj-toolbar">
+        <button type="button" class="btn btn-secondary" id="btnAddRow">
+          <%- icon('plus') %> Tambah Baris Barang
+        </button>
+        <span class="text-muted" id="adjSummary" style="font-size:0.85rem;font-weight:600">0 barang dipilih</span>
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Simpan Penyesuaian</button>
+        <button type="submit" class="btn btn-primary" id="btnSubmitAdj">
+          <%= currentUser.role === 'admin' ? 'Simpan Penyesuaian' : 'Simpan Tambah Stok' %>
+        </button>
         <a href="/inventory" class="btn btn-secondary">Batal</a>
       </div>
     </form>
@@ -109,92 +175,202 @@
 </div>
 
 <script>
-const ALL_PRODUCTS_ADJ = [
-  <% products.forEach((p, i) => { %>{"id":<%= p.id %>,"sku":"<%- (p.sku||'').replace(/"/g,'&quot;') %>","name":"<%- (p.name||'').replace(/"/g,'&quot;') %>","stock":<%= p.stock || 0 %>,"unit":"<%- (p.unit||'').replace(/"/g,'&quot;') %>"}<%= i < products.length - 1 ? ',' : '' %>
-  <% }); %>
-];
+const ALL_PRODUCTS_ADJ = <%- JSON.stringify(products.map(p => ({
+  id: p.id,
+  sku: p.sku || '',
+  barcode: p.barcode || '',
+  name: p.name || '',
+  stock: p.stock || 0,
+  unit: p.unit || 'pcs',
+}))) %>;
 
 document.addEventListener('DOMContentLoaded', () => {
-  const searchInput = document.getElementById('product_search_adj');
-  const dropdown = document.getElementById('adj_dropdown');
-  const hiddenInput = document.getElementById('adj_product_id');
-  let activeIdx = -1;
-  let filtered = [];
+  const rowsContainer = document.getElementById('adjRows');
+  const btnAddRow = document.getElementById('btnAddRow');
+  const summaryEl = document.getElementById('adjSummary');
+  const form = document.getElementById('adjustForm');
+  let rowSeq = 0;
 
-  function renderDropdown(list) {
-    filtered = list;
-    activeIdx = -1;
-    if (list.length === 0) {
-      dropdown.innerHTML = '<div class="no-result">Produk tidak ditemukan</div>';
-    } else {
-      dropdown.innerHTML = list.map((p, i) =>
-        `<div class="product-option" data-id="${p.id}" data-idx="${i}">
-          <span>${p.name}</span>
-          <span class="opt-sku">${p.sku} &bull; Stok: ${p.stock} ${p.unit}</span>
-        </div>`
-      ).join('');
-      dropdown.querySelectorAll('.product-option').forEach(el => {
-        el.addEventListener('mousedown', e => { e.preventDefault(); selectProduct(el); });
-      });
-    }
-    dropdown.classList.add('open');
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
-  function selectProduct(el) {
-    const name = el.querySelector('span:first-child').textContent;
-    const sku = el.querySelector('.opt-sku').textContent.split('•')[0].trim();
-    searchInput.value = `${sku} - ${name}`;
-    hiddenInput.value = el.dataset.id;
-    searchInput.classList.remove('invalid');
-    dropdown.classList.remove('open');
+  function updateSummaryAndIndexes() {
+    const rows = rowsContainer.querySelectorAll('.adj-row');
+    let selectedCount = 0;
+    rows.forEach((row, idx) => {
+      const hidden = row.querySelector('.adj-product-id');
+      const qty = row.querySelector('.adj-qty-input');
+      const rm = row.querySelector('.adj-remove-btn');
+      hidden.name = `items[${idx}][product_id]`;
+      qty.name = `items[${idx}][quantity]`;
+      rm.disabled = rows.length <= 1;
+      if (hidden.value) selectedCount++;
+    });
+    summaryEl.textContent = `${selectedCount} dari ${rows.length} baris siap disimpan`;
   }
 
-  searchInput.addEventListener('input', () => {
-    hiddenInput.value = '';
-    const q = searchInput.value.trim().toLowerCase();
-    if (!q) { dropdown.classList.remove('open'); return; }
-    renderDropdown(ALL_PRODUCTS_ADJ.filter(p =>
-      p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)
-    ).slice(0, 40));
-  });
+  function createRow(focusSearch = false) {
+    const uid = rowSeq++;
+    const row = document.createElement('div');
+    row.className = 'adj-row';
+    row.innerHTML = `
+      <div class="adj-row-field adj-row-product">
+        <label for="prod_search_${uid}">Produk (nama / SKU / barcode)</label>
+        <div class="product-search-wrapper">
+          <input type="text" id="prod_search_${uid}" class="product-search-input" placeholder="Cari nama, SKU, atau scan barcode..." autocomplete="off">
+          <div class="product-dropdown"></div>
+          <input type="hidden" class="adj-product-id" value="">
+        </div>
+      </div>
+      <div class="adj-row-field">
+        <label for="prod_qty_${uid}">Jumlah</label>
+        <input type="number" id="prod_qty_${uid}" class="form-control adj-qty-input" min="0.001" step="any" placeholder="0" required>
+      </div>
+      <button type="button" class="btn btn-secondary adj-remove-btn" title="Hapus baris" aria-label="Hapus baris">&times;</button>
+    `;
 
-  searchInput.addEventListener('keydown', e => {
-    const opts = dropdown.querySelectorAll('.product-option');
-    if (!dropdown.classList.contains('open') || !opts.length) return;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      activeIdx = Math.min(activeIdx + 1, opts.length - 1);
-      opts.forEach((o, i) => o.classList.toggle('active', i === activeIdx));
-      opts[activeIdx]?.scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      activeIdx = Math.max(activeIdx - 1, 0);
-      opts.forEach((o, i) => o.classList.toggle('active', i === activeIdx));
-      opts[activeIdx]?.scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (activeIdx >= 0 && opts[activeIdx]) selectProduct(opts[activeIdx]);
-    } else if (e.key === 'Escape') {
+    const searchInput = row.querySelector('.product-search-input');
+    const dropdown = row.querySelector('.product-dropdown');
+    const hiddenInput = row.querySelector('.adj-product-id');
+    const qtyInput = row.querySelector('.adj-qty-input');
+    const removeBtn = row.querySelector('.adj-remove-btn');
+    let activeIdx = -1;
+    let filtered = [];
+
+    function selectProduct(p) {
+      searchInput.value = `${p.sku} - ${p.name} (Stok: ${p.stock} ${p.unit})`;
+      hiddenInput.value = p.id;
+      searchInput.classList.remove('invalid');
       dropdown.classList.remove('open');
+      updateSummaryAndIndexes();
+      qtyInput.focus();
+      qtyInput.select();
     }
-  });
 
-  searchInput.addEventListener('focus', () => {
-    if (searchInput.value.trim() && filtered.length) dropdown.classList.add('open');
-  });
+    function renderDropdown(list) {
+      filtered = list;
+      activeIdx = -1;
+      if (list.length === 0) {
+        dropdown.innerHTML = '<div class="no-result">Produk tidak ditemukan</div>';
+      } else {
+        dropdown.innerHTML = list.map((p, i) =>
+          `<div class="product-option" data-idx="${i}">
+            <span>${esc(p.name)}</span>
+            <span class="opt-meta">${esc(p.sku)}${p.barcode ? ' &bull; ' + esc(p.barcode) : ''} &bull; Stok: ${esc(p.stock)} ${esc(p.unit)}</span>
+          </div>`
+        ).join('');
+        dropdown.querySelectorAll('.product-option').forEach((el, i) => {
+          el.addEventListener('mousedown', e => {
+            e.preventDefault();
+            selectProduct(list[i]);
+          });
+        });
+      }
+      dropdown.classList.add('open');
+    }
+
+    searchInput.addEventListener('input', () => {
+      hiddenInput.value = '';
+      updateSummaryAndIndexes();
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        dropdown.classList.remove('open');
+        return;
+      }
+      const matches = ALL_PRODUCTS_ADJ.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        (p.barcode && p.barcode.toLowerCase().includes(q))
+      ).slice(0, 40);
+      renderDropdown(matches);
+    });
+
+    searchInput.addEventListener('keydown', e => {
+      const opts = dropdown.querySelectorAll('.product-option');
+      if (e.key === 'ArrowDown' && opts.length) {
+        e.preventDefault();
+        activeIdx = Math.min(activeIdx + 1, opts.length - 1);
+        opts.forEach((o, i) => o.classList.toggle('active', i === activeIdx));
+        opts[activeIdx]?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp' && opts.length) {
+        e.preventDefault();
+        activeIdx = Math.max(activeIdx - 1, 0);
+        opts.forEach((o, i) => o.classList.toggle('active', i === activeIdx));
+        opts[activeIdx]?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const q = searchInput.value.trim().toLowerCase();
+        const exact = ALL_PRODUCTS_ADJ.find(p => (p.barcode && p.barcode.toLowerCase() === q) || p.sku.toLowerCase() === q);
+        if (exact) selectProduct(exact);
+        else if (activeIdx >= 0 && filtered[activeIdx]) selectProduct(filtered[activeIdx]);
+        else if (filtered.length === 1) selectProduct(filtered[0]);
+      } else if (e.key === 'Escape') {
+        dropdown.classList.remove('open');
+      }
+    });
+
+    searchInput.addEventListener('focus', () => {
+      if (searchInput.value.trim() && !hiddenInput.value && filtered.length) {
+        dropdown.classList.add('open');
+      }
+    });
+
+    qtyInput.addEventListener('input', () => {
+      qtyInput.classList.remove('invalid');
+    });
+
+    removeBtn.addEventListener('click', () => {
+      if (rowsContainer.querySelectorAll('.adj-row').length > 1) {
+        row.remove();
+        updateSummaryAndIndexes();
+      }
+    });
+
+    rowsContainer.appendChild(row);
+    updateSummaryAndIndexes();
+    if (focusSearch) searchInput.focus();
+  }
 
   document.addEventListener('click', e => {
-    if (!searchInput.closest('.product-search-wrapper').contains(e.target)) dropdown.classList.remove('open');
+    rowsContainer.querySelectorAll('.product-search-wrapper').forEach(wrap => {
+      if (!wrap.contains(e.target)) {
+        wrap.querySelector('.product-dropdown')?.classList.remove('open');
+      }
+    });
   });
 
-  // Validate on submit
-  document.getElementById('adjustForm').addEventListener('submit', e => {
-    if (!hiddenInput.value) {
+  btnAddRow.addEventListener('click', () => createRow(true));
+
+  form.addEventListener('submit', e => {
+    updateSummaryAndIndexes();
+    const rows = rowsContainer.querySelectorAll('.adj-row');
+    let firstInvalid = null;
+    rows.forEach(row => {
+      const hidden = row.querySelector('.adj-product-id');
+      const search = row.querySelector('.product-search-input');
+      const qty = row.querySelector('.adj-qty-input');
+      const qVal = parseFloat(qty.value);
+      if (!hidden.value) {
+        search.classList.add('invalid');
+        if (!firstInvalid) firstInvalid = search;
+      }
+      if (!Number.isFinite(qVal) || qVal <= 0) {
+        qty.classList.add('invalid');
+        if (!firstInvalid) firstInvalid = qty;
+      }
+    });
+    if (firstInvalid) {
       e.preventDefault();
-      searchInput.classList.add('invalid');
-      searchInput.focus();
-      alert('Harap pilih produk dari daftar pencarian.');
+      firstInvalid.focus();
+      alert('Harap pilih produk dari daftar dan isi jumlah (> 0) pada semua baris.');
     }
   });
+
+  createRow(false);
 });
 </script>

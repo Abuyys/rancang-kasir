@@ -1,10 +1,14 @@
 <div class="page-header">
   <h1><%- icon('clipboard') %> Persediaan</h1>
   <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-    <a href="/inventory/export/csv" class="btn btn-secondary"><%- icon('download') %> Export CSV</a>
-    <button type="button" class="btn btn-secondary" data-csv-open="importInventoryModal"><%- icon('upload') %> Import CSV</button>
-    <a href="/inventory/movements" class="btn btn-secondary"><%- icon('document') %> Riwayat Stok</a>
-    <a href="/inventory/adjustments" class="btn btn-primary"><%- icon('wrench') %> Penyesuaian Stok</a>
+    <% if (currentUser.role === 'admin') { %>
+      <a href="/inventory/export/csv" class="btn btn-secondary"><%- icon('download') %> Export CSV</a>
+      <button type="button" class="btn btn-secondary" data-csv-open="importInventoryModal"><%- icon('upload') %> Import CSV</button>
+      <a href="/inventory/movements" class="btn btn-secondary"><%- icon('document') %> Riwayat Stok</a>
+      <a href="/inventory/adjustments" class="btn btn-primary"><%- icon('wrench') %> Penyesuaian Stok</a>
+    <% } else { %>
+      <a href="/inventory/adjustments" class="btn btn-primary"><%- icon('plus') %> Tambah Stok</a>
+    <% } %>
   </div>
 </div>
 
@@ -65,6 +69,7 @@
   </div>
 </div>
 
+<% if (currentUser.role === 'admin') { %>
 <%- include('../partials/csv-import-modal', {
   modalId: 'importInventoryModal',
   modalTitle: 'Import Stok Persediaan (CSV)',
@@ -73,3 +78,4 @@
   columnsHint: 'SKU; Barcode; Nama Produk; Kategori; Satuan; Stok; Stok Minimum',
   sampleNote: 'Template berisi daftar produk aktif toko ini. Ubah kolom Stok (atau Stok Minimum) lalu upload kembali; selisih tercatat di Riwayat Stok.'
 }) %>
+<% } %>

@@ -49,6 +49,74 @@ class SaleRepository {
     return { data: rows, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
+  async getPaymentSummary({ userId = null, storeId = null, status = null, search = '', startDate = null, endDate = null } = {}) {
+    let where = "WHERE s.status != 'cancelled'";
+    const params = [];
+
+    if (storeId) {
+      where += ' AND s.store_id = ?';
+      params.push(storeId);
+    }
+    if (userId) {
+      where += ' AND s.user_id = ?';
+      params.push(userId);
+    }
+    if (status) {
+      where += ' AND s.status = ?';
+      params.push(status);
+    }
+    if (search) {
+      where += ' AND s.invoice_number LIKE ?';
+      params.push(`%${search}%`);
+    }
+    if (startDate) {
+      where += ' AND DATE(s.created_at) >= ?';
+      params.push(startDate);
+    }
+    if (endDate) {
+      where += ' AND DATE(s.created_at) <= ?';
+      params.push(endDate);
+    }
+
+    const [rows] = await pool.execute(
+      `SELECT p.method,
+              COALESCE(SUM(p.amount), 0) as total_amount,
+              COUNT(DISTINCT s.id) as transaction_count
+       FROM payments p
+       JOIN sales s ON s.id = p.sale_id
+       ${where}
+       GROUP BY p.method`,
+      params
+    );
+
+    const labels = {
+      cash: 'Tunai',
+      debit: 'Debit',
+      qris: 'QRIS',
+      transfer: 'Transfer',
+      credit: 'Kredit',
+      other: 'Lainnya',
+    };
+    const byMethod = new Map(rows.map(r => [r.method, {
+      method: r.method,
+      label: labels[r.method] || r.method,
+      total_amount: parseFloat(r.total_amount) || 0,
+      transaction_count: parseInt(r.transaction_count, 10) || 0,
+    }]));
+    const core = ['cash', 'debit', 'qris', 'transfer'].map(m => byMethod.get(m) || {
+      method: m,
+      label: labels[m],
+      total_amount: 0,
+      transaction_count: 0,
+    });
+    const extras = [...byMethod.values()].filter(r => !['cash', 'debit', 'qris', 'transfer'].includes(r.method) && (r.total_amount > 0 || r.transaction_count > 0));
+    const methods = [...core, ...extras];
+    const grandTotal = methods.reduce((sum, m) => sum + m.total_amount, 0);
+    const totalTransactions = methods.reduce((sum, m) => sum + m.transaction_count, 0);
+
+    return { methods, grandTotal, totalTransactions };
+  }
+
   async findById(id) {
     const isNumeric = !isNaN(id) && !isNaN(parseFloat(id));
     let query = `

@@ -37,6 +37,10 @@ class SaleService {
     return await saleRepository.findAll(options);
   }
 
+  async getPaymentSummary(options) {
+    return await saleRepository.getPaymentSummary(options);
+  }
+
   async getById(id) {
     const sale = await saleRepository.findById(id);
     if (!sale) throw Object.assign(new Error('Transaksi tidak ditemukan.'), { statusCode: 404 });

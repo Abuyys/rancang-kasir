@@ -64,16 +64,18 @@ class SaleController {
       const isAdmin = req.session.user.role === 'admin';
       const targetUserId = isAdmin ? (user_id || null) : req.session.user.id;
 
-      const result = await saleService.getAll({
+      const filterOpts = {
         userId: targetUserId,
         storeId: req.storeId,
         status: status || null,
         search: search || '',
         startDate: start_date || null,
         endDate: end_date || null,
-        page: parseInt(page) || 1,
-        limit: 20,
-      });
+      };
+      const [result, paymentSummary] = await Promise.all([
+        saleService.getAll({ ...filterOpts, page: parseInt(page) || 1, limit: 20 }),
+        saleService.getPaymentSummary(filterOpts),
+      ]);
 
       let cashiers = [];
       if (isAdmin) {
@@ -87,6 +89,7 @@ class SaleController {
       res.render('transactions/index', {
         title: 'Riwayat Transaksi',
         sales: result.data,
+        paymentSummary,
         pagination: { page: result.page, totalPages: result.totalPages, total: result.total },
         filters: { search, status, start_date, end_date, user_id: targetUserId },
         cashiers,

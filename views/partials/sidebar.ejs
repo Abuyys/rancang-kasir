@@ -42,11 +42,11 @@
         <span class="nav-icon" aria-hidden="true"><%- icon('tag') %></span>
         <span>Kategori</span>
       </a>
-      <% if (currentUser.role === 'admin') { %>
       <a href="/inventory" class="nav-link">
         <span class="nav-icon" aria-hidden="true"><%- icon('clipboard') %></span>
         <span>Persediaan</span>
       </a>
+      <% if (currentUser.role === 'admin') { %>
       <a href="/suppliers" class="nav-link">
         <span class="nav-icon" aria-hidden="true"><%- icon('truck') %></span>
         <span>Supplier</span>
