@@ -21,7 +21,7 @@
         Halo, <%= currentUser.name %>!
       </h1>
       <p class="hero-subtitle">
-        Sistem Kasir & Manajemen Persediaan Minimarket terintegrasi siap melayani transaksi pelanggan hari ini.
+        Sistem Kasir & Manajemen Stok Minimarket terintegrasi siap melayani transaksi pelanggan hari ini.
       </p>
     </div>
 
@@ -199,7 +199,7 @@
     <div class="metric-card <%= metrics.lowStockCount > 0 ? 'card-alert-danger' : '' %>">
       <div class="metric-top">
         <div class="metric-label-group">
-          <span class="metric-label">Status Persediaan</span>
+          <span class="metric-label">Status Stok</span>
         </div>
         <div class="metric-icon-box <%= metrics.lowStockCount > 0 ? 'icon-red' : 'icon-emerald' %>" aria-hidden="true">
           <%- metrics.lowStockCount > 0 ? icon('alert') : icon('check') %>

@@ -133,6 +133,22 @@
             <td style="text-align:right;padding:0.4rem 0"><small><%= new Date(sale.created_at).toLocaleString('id-ID') %></small></td>
           </tr>
         </table>
+        <% if (isAdmin) { %>
+          <%
+            const saleDateJakarta = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(sale.created_at));
+            const todayJakarta = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+          %>
+          <form action="/transactions/<%= sale.id %>/update-date" method="POST" style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--border-color)">
+            <label for="sale_transaction_date" style="display:block;font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-bottom:0.35rem">
+              Ubah Tanggal Transaksi (Admin)
+            </label>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center">
+              <input type="date" id="sale_transaction_date" name="transaction_date" class="form-control" value="<%= saleDateJakarta %>" max="<%= todayJakarta %>" required style="flex:1;min-width:140px;font-size:max(16px,0.875rem);min-height:38px">
+              <button type="submit" class="btn btn-sm btn-primary" style="min-height:38px">Simpan</button>
+            </div>
+            <small class="text-muted" style="display:block;margin-top:0.25rem;font-size:0.75rem">Jam asli dipertahankan; laporan dan riwayat pembayaran ikut pindah tanggal.</small>
+          </form>
+        <% } %>
       </div>
     </div>
   </div>

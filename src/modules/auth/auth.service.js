@@ -10,8 +10,12 @@ class AuthService {
    * @throws {Error} If credentials are invalid or account is inactive
    */
   async login(username, password) {
+    const cleanUsername = String(username || '').trim();
+    if (!cleanUsername || typeof password !== 'string' || password.length === 0) {
+      throw Object.assign(new Error('Username dan password wajib diisi.'), { statusCode: 400 });
+    }
     // Find user
-    const user = await authRepository.findByUsername(username);
+    const user = await authRepository.findByUsername(cleanUsername);
 
     if (!user) {
       throw Object.assign(new Error('Username atau password salah.'), { statusCode: 401 });

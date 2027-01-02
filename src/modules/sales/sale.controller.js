@@ -119,6 +119,22 @@ class SaleController {
     } catch (err) { next(err); }
   }
 
+  // POST /transactions/:id/update-date - Admin edit transaction date
+  async updateDate(req, res) {
+    try {
+      if (req.session.user.role !== 'admin') {
+        req.session.error_msg = 'Hanya admin yang dapat mengubah tanggal transaksi.';
+        return res.redirect(`/transactions/${req.params.id}`);
+      }
+      await saleService.updateDate(req.params.id, req.body.transaction_date, req.session.user.id, req.ip);
+      req.session.success_msg = 'Tanggal transaksi berhasil diperbarui.';
+      return res.redirect(`/transactions/${req.params.id}`);
+    } catch (err) {
+      req.session.error_msg = err.message;
+      return res.redirect(`/transactions/${req.params.id}`);
+    }
+  }
+
   // POST /transactions/:id/cancel - Web form cancellation
   async cancelTransaction(req, res, next) {
     try {

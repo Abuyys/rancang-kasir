@@ -73,7 +73,8 @@ function requireActiveStore(req, res, next) {
     ? 'Pilih toko spesifik terlebih dahulu pada dropdown toko di pojok kanan atas.'
     : 'Akun kasir belum terhubung ke toko aktif. Hubungi admin.';
 
-  if (req.path.startsWith('/api/')) {
+  const wantsJson = req.path.startsWith('/api/') || (req.get('accept') || '').includes('application/json');
+  if (wantsJson) {
     return res.status(422).json({ success: false, message: msg });
   }
 

@@ -30,22 +30,29 @@ class AuthController {
         store_name: user.store_name || null,
       };
 
-      // Save to session
-      req.session.user = sessionUser;
-
       // Regenerate session ID for security (prevent session fixation)
       req.session.regenerate(function(err) {
         if (err) {
           console.error('Session regenerate error:', err);
+          const msg = 'Gagal membuat sesi login. Pastikan cookie browser aktif dan coba lagi.';
+          if (req.path.startsWith('/api/')) {
+            return res.status(500).json({ success: false, message: msg });
+          }
+          return res.status(500).render('auth/login', { title: 'Login', layout: 'layouts/auth', error_msg: msg });
         }
 
-        // Re-save user to new session after regeneration
+        // Save user to new session after regeneration
         req.session.user = sessionUser;
         req.session.activeStoreId = null;
 
-        req.session.save(function(err) {
-          if (err) {
-            console.error('Session save error:', err);
+        req.session.save(function(saveErr) {
+          if (saveErr) {
+            console.error('Session save error:', saveErr);
+            const msg = 'Gagal menyimpan sesi login. Coba muat ulang halaman dan login kembali.';
+            if (req.path.startsWith('/api/')) {
+              return res.status(500).json({ success: false, message: msg });
+            }
+            return res.status(500).render('auth/login', { title: 'Login', layout: 'layouts/auth', error_msg: msg });
           }
 
           // Check if there's a returnTo URL

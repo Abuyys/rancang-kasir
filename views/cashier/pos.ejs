@@ -234,16 +234,53 @@
 
   /* Cart Header */
   .cart-header {
-    padding: 0.85rem 1.15rem;
+    padding: 0.7rem 0.9rem;
     background: #13281d;
     border-bottom: 1px solid #1e3b2b;
     color: #ffffff;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 0.45rem 0.6rem;
     border-top-left-radius: 15px;
     border-top-right-radius: 15px;
     flex-shrink: 0;
+  }
+
+  .cart-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: auto;
+  }
+
+  .cart-date-input {
+    color-scheme: dark;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    border-radius: 7px;
+    padding: 0.22rem 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    min-height: 30px;
+    outline: none;
+    max-width: 138px;
+  }
+
+  .cart-date-input:focus {
+    border-color: #4ade80;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  @media (max-width: 960px) {
+    .cart-date-input {
+      font-size: max(16px, 0.85rem);
+      min-height: 36px;
+      max-width: 155px;
+    }
   }
 
   .cart-header-title {
@@ -1126,12 +1163,15 @@
         <span>Keranjang</span>
         <span class="cart-count-badge" id="cartCount">0 item</span>
       </div>
-      <button class="btn-clear-cart" id="clearCartBtn" title="Kosongkan Keranjang" style="display:none">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-        </svg>
-        <span>Reset</span>
-      </button>
+      <div class="cart-header-actions">
+        <input type="date" id="transactionDateInput" class="cart-date-input" aria-label="Tanggal Transaksi" title="Tanggal transaksi (ubah jika input susulan)">
+        <button class="btn-clear-cart" id="clearCartBtn" title="Kosongkan Keranjang" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
     </div>
 
     <!-- Cart Items Scroll List -->
@@ -1155,10 +1195,6 @@
           <div class="discount-box">
             <input type="number" id="discountInput" value="0" min="0" step="500">
           </div>
-        </div>
-        <div class="total-row">
-          <label for="transactionDateInput" style="margin:0;font-weight:600;color:var(--text-muted)">Tanggal</label>
-          <input type="date" id="transactionDateInput" class="form-control" title="Ubah jika input transaksi susulan hari sebelumnya" style="width:auto;min-height:34px;padding:0.2rem 0.45rem;font-size:max(16px, 0.85rem);font-weight:600">
         </div>
         <div class="total-row grand">
           <span>TOTAL</span>

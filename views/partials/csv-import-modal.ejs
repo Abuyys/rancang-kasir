@@ -94,9 +94,10 @@
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({ csv_text: csvText }),
         });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          showResult(false, esc(data.message || 'Import CSV gagal.'));
+        const contentType = res.headers.get('content-type') || '';
+        const data = contentType.includes('application/json') ? await res.json() : null;
+        if (!res.ok || !data || !data.success) {
+          showResult(false, esc((data && data.message) || `Import CSV gagal (HTTP ${res.status}). Pastikan toko spesifik sudah dipilih.`));
           return;
         }
         const s = data.data || {};

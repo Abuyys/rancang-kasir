@@ -89,6 +89,7 @@ app.use(session({
 const loginLimiter = rateLimit({
   windowMs: 5 * 60 * 1000, // 5 menit
   max: 30, // 30 percobaan gagal
+  skipSuccessfulRequests: true,
   message: 'Terlalu banyak percobaan login. Coba lagi dalam 5 menit.',
   standardHeaders: true,
   legacyHeaders: false,

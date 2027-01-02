@@ -159,7 +159,7 @@ class InventoryService {
     ]);
     return {
       csv: buildCsv(headers, data),
-      filename: `persediaan-${new Date().toISOString().split('T')[0]}.csv`,
+      filename: `stok-${new Date().toISOString().split('T')[0]}.csv`,
     };
   }
 

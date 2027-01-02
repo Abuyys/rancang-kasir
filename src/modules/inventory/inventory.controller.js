@@ -10,7 +10,7 @@ class InventoryController {
         search, lowStock: low_stock === '1', storeId: req.storeId, page: parseInt(page) || 1, limit: 30,
       });
       res.render('inventory/index', {
-        title: 'Persediaan', stocks: result.data,
+        title: 'Stok', stocks: result.data,
         pagination: { page: result.page, totalPages: result.totalPages, total: result.total },
         filters: { search, low_stock },
       });

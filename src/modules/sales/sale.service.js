@@ -1,8 +1,23 @@
 const pool = require('../../config/database');
 const saleRepository = require('./sale.repository');
 const { generateInvoiceNumber } = require('../../utils/invoice-number');
+const { logActivity } = require('../../utils/audit-log');
 
-function resolveTransactionDateTime(rawDate) {
+function formatJakartaParts(dateObj) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+  }).formatToParts(dateObj);
+  const part = (t) => parts.find(p => p.type === t)?.value || '00';
+  const hh = part('hour') === '24' ? '00' : part('hour');
+  return {
+    dateStr: `${part('year')}-${part('month')}-${part('day')}`,
+    timeStr: `${hh}:${part('minute')}:${part('second')}`,
+  };
+}
+
+function validatePastOrTodayDate(rawDate) {
   if (!rawDate || String(rawDate).trim() === '') return null;
   const dateStr = String(rawDate).trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
@@ -13,22 +28,20 @@ function resolveTransactionDateTime(rawDate) {
   if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) {
     throw Object.assign(new Error('Tanggal transaksi tidak valid.'), { statusCode: 422 });
   }
-  const nowParts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-  }).formatToParts(new Date());
-  const part = (t) => nowParts.find(p => p.type === t)?.value || '00';
-  const todayStr = `${part('year')}-${part('month')}-${part('day')}`;
-  if (dateStr > todayStr) {
+  const now = formatJakartaParts(new Date());
+  if (dateStr > now.dateStr) {
     throw Object.assign(new Error('Tanggal transaksi tidak boleh di masa depan.'), { statusCode: 422 });
   }
-  if (dateStr === todayStr) return null;
-  const hh = part('hour') === '24' ? '00' : part('hour');
+  return { dateStr, now };
+}
+
+function resolveTransactionDateTime(rawDate) {
+  const validated = validatePastOrTodayDate(rawDate);
+  if (!validated || validated.dateStr === validated.now.dateStr) return null;
   return {
-    dateStr,
-    compact: dateStr.replace(/-/g, ''),
-    mysqlDateTime: `${dateStr} ${hh}:${part('minute')}:${part('second')}`,
+    dateStr: validated.dateStr,
+    compact: validated.dateStr.replace(/-/g, ''),
+    mysqlDateTime: `${validated.dateStr} ${validated.now.timeStr}`,
   };
 }
 
@@ -201,6 +214,49 @@ class SaleService {
 
       await conn.commit();
       return await saleRepository.findById(saleId);
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
+  }
+
+  async updateDate(saleId, rawDate, userId, ipAddress = null) {
+    const validated = validatePastOrTodayDate(rawDate);
+    if (!validated) {
+      throw Object.assign(new Error('Tanggal transaksi wajib diisi.'), { statusCode: 422 });
+    }
+
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
+      const [rows] = await conn.execute('SELECT * FROM sales WHERE id = ? FOR UPDATE', [saleId]);
+      if (rows.length === 0) {
+        throw Object.assign(new Error('Transaksi tidak ditemukan.'), { statusCode: 404 });
+      }
+      const sale = rows[0];
+      const orig = formatJakartaParts(new Date(sale.created_at));
+      const newDateTime = `${validated.dateStr} ${orig.timeStr}`;
+
+      await conn.execute('UPDATE sales SET created_at = ? WHERE id = ?', [newDateTime, sale.id]);
+      await conn.execute('UPDATE payments SET paid_at = ? WHERE sale_id = ?', [newDateTime, sale.id]);
+      await conn.execute(
+        "UPDATE stock_movements SET created_at = ? WHERE reference_type = 'sale' AND reference_id = ? AND movement_type = 'sale'",
+        [newDateTime, sale.id]
+      );
+
+      await conn.commit();
+      await logActivity(
+        userId,
+        'sale_date_update',
+        'sale',
+        String(sale.id),
+        `Ubah tanggal transaksi ${sale.invoice_number} dari ${orig.dateStr} menjadi ${validated.dateStr}`,
+        ipAddress,
+        sale.store_id
+      );
+      return await saleRepository.findById(sale.id);
     } catch (err) {
       await conn.rollback();
       throw err;
