@@ -194,20 +194,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Convert server-side alerts into toasts & auto-dismiss
+  // Convert server-side alerts into toasts & auto-dismiss (keep dynamic #js-alert and persistent banners)
   const alerts = document.querySelectorAll('.alert');
   alerts.forEach(alert => {
+    if (alert.id === 'js-alert' || alert.hasAttribute('data-keep-alert')) return;
     const isSuccess = alert.classList.contains('alert-success');
     const isError   = alert.classList.contains('alert-error');
     const isWarning = alert.classList.contains('alert-warning');
     const msg = alert.textContent.trim();
+    if (!msg) return;
 
-    if (msg) {
-      if (isSuccess) Toast.success(msg);
-      else if (isError) Toast.error(msg, { duration: 6000 });
-      else if (isWarning) Toast.warning(msg);
-      else Toast.info(msg);
-    }
+    if (isSuccess) Toast.success(msg);
+    else if (isError) Toast.error(msg, { duration: 6000 });
+    else if (isWarning) Toast.warning(msg);
+    else Toast.info(msg);
 
     // Hide the original alert element gracefully
     alert.style.transition = 'opacity 0.3s, max-height 0.3s';

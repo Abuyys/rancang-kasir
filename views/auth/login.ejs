@@ -52,7 +52,7 @@
         <p>Gunakan akun admin atau kasir yang diberikan pengelola toko.</p>
       </div>
 
-      <div id="js-alert" class="alert alert-error" role="alert" style="display:none;"></div>
+      <div id="js-alert" class="alert alert-error" role="alert" data-keep-alert style="display:none;"></div>
       <% if (typeof error_msg !== 'undefined' && error_msg) { %>
         <div class="alert alert-error" role="alert"><%= error_msg %></div>
       <% } %>
@@ -141,12 +141,15 @@
           body: JSON.stringify({ username, password })
         });
 
-        const data = await res.json();
+        const ct = res.headers.get('content-type') || '';
+        const data = ct.includes('application/json') ? await res.json() : null;
 
-        if (res.ok && data.success) {
+        if (res.ok && data && data.success) {
           window.location.href = '/dashboard';
         } else {
-          alertBox.textContent = data.message || 'Login gagal. Periksa username dan password.';
+          const detail = data && Array.isArray(data.errors) && data.errors[0] && data.errors[0].message;
+          const fallbackText = !data ? (await res.text()).trim() : '';
+          alertBox.textContent = detail || (data && data.message) || fallbackText || 'Login gagal. Periksa username dan password.';
           alertBox.style.display = 'block';
           submitBtn.disabled = false;
           submitBtn.textContent = 'Masuk';

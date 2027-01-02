@@ -150,7 +150,7 @@
 </div>
 
 <% if (sale.status === 'cancelled') { %>
-<div class="alert alert-danger trx-cancelled-banner">
+<div class="alert alert-danger trx-cancelled-banner" data-keep-alert>
   <h4 style="margin-bottom:0.25rem"><%- icon('alert') %> Transaksi Telah Dibatalkan</h4>
   <p style="margin:0;font-size:0.9rem">
     Dibatalkan oleh <strong><%= sale.cancelled_by_name || 'Admin' %></strong> pada <%= new Date(sale.cancelled_at).toLocaleString('id-ID') %><br>

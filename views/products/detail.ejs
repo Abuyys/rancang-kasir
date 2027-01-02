@@ -1,9 +1,138 @@
+<style>
+  .pd-grid > .card {
+    min-width: 0;
+    margin-bottom: 0;
+  }
+  .pd-title-wrap h1 {
+    overflow-wrap: anywhere;
+  }
+  .pd-head-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .pd-type-badge {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .pd-barcode-box {
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 0.9rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .pd-barcode-box img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    background: #ffffff;
+  }
+  .pd-barcode-num {
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+  .pd-barcode-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .pd-barcode-actions .pd-print-full {
+    grid-column: 1 / -1;
+  }
+  .pd-barcode-actions .btn {
+    justify-content: center;
+    min-height: 40px;
+    margin: 0;
+    text-align: center;
+  }
+  .pd-barcode-empty {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    color: var(--text-muted);
+  }
+  .pd-stock-low {
+    color: #dc2626;
+    font-weight: 700;
+  }
+  html[data-theme="dark"] .pd-stock-low {
+    color: #fca5a5;
+  }
+  .pd-table {
+    width: 100%;
+  }
+  .pd-table th {
+    white-space: nowrap;
+  }
+  .pd-table td {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 768px) {
+    .pd-grid {
+      gap: 0.85rem;
+    }
+    .pd-barcode-box {
+      padding: 0.65rem 0.5rem;
+    }
+    .pd-barcode-actions .btn {
+      min-height: 42px;
+      padding: 0.45rem 0.65rem !important;
+      font-size: 0.825rem !important;
+    }
+    .pd-table tr {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .pd-table tr:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .pd-table tr:first-child {
+      padding-top: 0;
+    }
+    .pd-table th,
+    .pd-table td {
+      display: block;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      border-bottom: none !important;
+    }
+    .pd-table th {
+      font-size: 0.75rem !important;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .pd-table td {
+      font-size: 0.9375rem !important;
+      color: var(--text-main);
+    }
+  }
+</style>
+
 <div class="page-header">
-  <div>
+  <div class="pd-title-wrap">
     <h1><%- icon('box') %> <%= product.name %></h1>
     <p class="text-muted" style="margin: 0.25rem 0 0 0; font-size: 0.875rem;">Detail produk, riwayat harga, stok, dan label barcode</p>
   </div>
-  <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+  <div class="pd-head-actions">
     <a href="/products" class="btn btn-secondary">← Kembali</a>
     <% if (product.barcode) { %>
       <a href="/labels/print?ids=<%= product.id %>" class="btn btn-secondary" target="_blank" title="Cetak label barcode untuk produk ini"><%- icon('print') %> Cetak Label</a>
@@ -14,12 +143,12 @@
   </div>
 </div>
 
-<div class="detail-grid">
+<div class="detail-grid pd-grid">
   <!-- Informasi Dasar Produk -->
   <div class="card">
     <div class="card-header"><h2>Informasi Produk</h2></div>
     <div class="card-body">
-      <table class="detail-table">
+      <table class="detail-table pd-table">
         <tr><th>SKU</th><td><code><%= product.sku %></code></td></tr>
         <tr><th>Nama</th><td><strong><%= product.name %></strong></td></tr>
         <tr><th>Kategori</th><td><%= product.category_name || '-' %></td></tr>
@@ -31,24 +160,24 @@
 
   <!-- Barcode Section -->
   <div class="card">
-    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem">
       <h2>Barcode Produk</h2>
       <% if (product.barcode) { %>
-        <span class="badge" style="background:#e0e7ff;color:#3730a3;text-transform:uppercase;font-size:0.75rem">
+        <span class="badge pd-type-badge">
           <%= product.barcode_type || 'Barcode' %>
         </span>
       <% } %>
     </div>
     <div class="card-body">
       <% if (product.barcode) { %>
-        <div style="background:#ffffff;border:1px dashed #cbd5e1;border-radius:10px;padding:1rem;text-align:center;margin-bottom:1rem;display:flex;flex-direction:column;align-items:center;justify-content:center">
-          <img src="/api/products/<%= product.id %>/barcode/image?format=svg&scale=3&height=14&includetext=true" alt="<%= product.barcode %>" style="max-width:100%;height:auto;display:block">
+        <div class="pd-barcode-box">
+          <img src="/api/products/<%= product.id %>/barcode/image?format=svg&scale=3&height=14&includetext=true" alt="<%= product.barcode %>">
         </div>
         
-        <table class="detail-table" style="margin-bottom:1rem">
+        <table class="detail-table pd-table" style="margin-bottom:1rem">
           <tr>
             <th>Nomor Barcode</th>
-            <td><code style="font-size:1rem;font-weight:700"><%= product.barcode %></code></td>
+            <td><code class="pd-barcode-num"><%= product.barcode %></code></td>
           </tr>
           <tr>
             <th>Tipe Barcode</th>
@@ -70,19 +199,19 @@
           <% } %>
         </table>
 
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <div class="pd-barcode-actions">
           <a href="/api/products/<%= product.id %>/barcode/image?format=svg&download=1" class="btn btn-sm btn-secondary">
             <%- icon('download') %> Unduh SVG
           </a>
           <a href="/api/products/<%= product.id %>/barcode/image?format=png&download=1" class="btn btn-sm btn-secondary">
             <%- icon('download') %> Unduh PNG
           </a>
-          <a href="/labels/print?ids=<%= product.id %>" target="_blank" class="btn btn-sm btn-secondary">
+          <a href="/labels/print?ids=<%= product.id %>" target="_blank" class="btn btn-sm btn-primary pd-print-full">
             <%- icon('print') %> Cetak Stiker Label
           </a>
         </div>
       <% } else { %>
-        <div style="text-align:center;padding:1.75rem 1rem;color:#64748b">
+        <div class="pd-barcode-empty">
           <div style="font-size:2rem;margin-bottom:0.25rem"><%- icon('tag') %></div>
           <p style="margin:0 0 0.75rem 0;font-weight:600">Produk ini belum memiliki barcode</p>
           <% if (currentUser.role === 'admin') { %>
@@ -99,7 +228,7 @@
   <div class="card">
     <div class="card-header"><h2>Harga & Stok</h2></div>
     <div class="card-body">
-      <table class="detail-table">
+      <table class="detail-table pd-table">
         <tr><th>Harga Modal</th><td>Rp <%= new Intl.NumberFormat('id-ID').format(product.cost_price) %></td></tr>
         <tr><th>Harga Jual</th><td><strong>Rp <%= new Intl.NumberFormat('id-ID').format(product.selling_price) %></strong></td></tr>
         <tr><th>Margin</th><td>Rp <%= new Intl.NumberFormat('id-ID').format(product.selling_price - product.cost_price) %>
@@ -107,7 +236,7 @@
         </td></tr>
         <tr><th>Stok</th><td>
           <% if (product.stock <= product.min_stock) { %>
-            <span style="color:#dc2626;font-weight:bold"><%= product.stock %> <%= product.unit %></span> <%- icon('alert') %> Stok menipis!
+            <span class="pd-stock-low"><%= product.stock %> <%= product.unit %></span> <%- icon('alert') %> Stok menipis!
           <% } else { %>
             <%= product.stock %> <%= product.unit %>
           <% } %>
@@ -121,7 +250,7 @@
   <div class="card">
     <div class="card-header"><h2>Informasi Waktu</h2></div>
     <div class="card-body">
-      <table class="detail-table">
+      <table class="detail-table pd-table">
         <tr><th>Dibuat</th><td><%= new Date(product.created_at).toLocaleString('id-ID') %></td></tr>
         <tr><th>Terakhir Diubah</th><td><%= new Date(product.updated_at).toLocaleString('id-ID') %></td></tr>
       </table>
