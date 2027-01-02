@@ -4,9 +4,6 @@
       <span aria-hidden="true"><%- icon('menu') %></span>
     </button>
     <a href="/dashboard" class="mobile-brand-title">
-      <span class="mobile-brand-logo-wrap">
-        <img src="/images/bariklana-logo.png" alt="BarikLana" class="mobile-brand-logo" width="34" height="20">
-      </span>
       <span class="mobile-brand-text">BarikLana</span>
     </a>
   </div>
@@ -48,7 +45,7 @@
       <strong class="user-name-text"><%= currentUser.name %></strong>
     </div>
 
-    <form action="/auth/logout" method="POST" class="no-loading" style="display:inline;margin:0;">
+    <form action="/auth/logout" method="POST" class="logout-form no-loading">
       <button type="submit" class="btn btn-logout" title="Keluar" aria-label="Keluar dari akun">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>

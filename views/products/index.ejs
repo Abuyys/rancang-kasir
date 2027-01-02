@@ -1,3 +1,52 @@
+<style>
+  .prod-actions-col {
+    width: 230px;
+  }
+  .prod-actions {
+    display: flex;
+    gap: 0.35rem;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .prod-actions .prod-toggle-form {
+    display: inline-flex;
+    margin: 0 !important;
+  }
+  .prod-actions .btn {
+    margin: 0 !important;
+    white-space: nowrap;
+    justify-content: center;
+  }
+  @media (max-width: 768px) {
+    .prod-actions-col {
+      width: auto;
+      min-width: 132px;
+    }
+    .prod-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(56px, 1fr));
+      gap: 0.35rem;
+      min-width: 124px;
+      align-items: stretch;
+    }
+    .prod-actions .btn,
+    .prod-actions .prod-toggle-form,
+    .prod-actions .prod-toggle-form .btn {
+      width: 100%;
+      min-height: 32px;
+      margin: 0 !important;
+      padding: 0.25rem 0.45rem !important;
+      font-size: 0.78rem !important;
+    }
+    .prod-actions > :only-child {
+      grid-column: 1 / -1;
+    }
+    .prod-actions > :nth-child(3):last-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
 <div class="page-header">
   <div>
     <h1><%- icon('box') %> Produk</h1>
@@ -72,7 +121,7 @@
             <th style="text-align:right">Harga Jual</th>
             <th style="text-align:right">Stok</th>
             <th style="width:85px">Status</th>
-            <th style="width:230px">Aksi</th>
+            <th class="prod-actions-col">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -126,14 +175,14 @@
             </td>
             <td><span class="badge <%= prod.is_active ? 'badge-success' : 'badge-danger' %>"><%= prod.is_active ? 'Aktif' : 'Nonaktif' %></span></td>
             <td>
-              <div style="display:flex; gap:0.25rem; align-items:center; flex-wrap:wrap">
+              <div class="prod-actions">
                 <a href="/products/<%= prod.id %>" class="btn btn-sm btn-secondary" title="Detail">Detail</a>
                 <% if (prod.barcode) { %>
                   <a href="/labels/print?ids=<%= prod.id %>" class="btn btn-sm btn-secondary" title="Cetak Label" aria-label="Cetak Label" target="_blank"><%- icon('print') %></a>
                 <% } %>
                 <% if (currentUser.role === 'admin') { %>
                   <a href="/products/<%= prod.id %>/edit" class="btn btn-sm btn-secondary" title="Edit">Edit</a>
-                  <form action="/products/<%= prod.id %>/toggle-status" method="POST" style="display:inline">
+                  <form action="/products/<%= prod.id %>/toggle-status" method="POST" class="prod-toggle-form">
                     <button type="submit" class="btn btn-sm <%= prod.is_active ? 'btn-danger' : 'btn-success' %>"
                       onclick="return confirm('<%= prod.is_active ? 'Nonaktifkan' : 'Aktifkan' %> produk ini?')">
                       <%= prod.is_active ? 'Off' : 'On' %>

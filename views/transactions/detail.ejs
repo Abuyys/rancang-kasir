@@ -1,9 +1,143 @@
+<style>
+  .trx-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    align-items: start;
+  }
+  .trx-detail-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+  .trx-detail-grid > .card,
+  .trx-detail-side > .card {
+    min-width: 0;
+    margin-bottom: 0;
+  }
+  .trx-detail-head-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .trx-detail-title h1 {
+    overflow-wrap: anywhere;
+  }
+  .trx-cancelled-banner {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border-radius: 10px;
+    background: var(--danger-bg);
+    border: 1px solid #ef4444;
+    color: var(--danger-text);
+  }
+  .trx-void-card {
+    border: 1px solid #fca5a5;
+    background: #fff1f2;
+  }
+  .trx-void-card .card-header {
+    background: #fee2e2;
+    border-bottom: 1px solid #fecaca;
+  }
+  .trx-void-card .card-header h2,
+  .trx-void-label {
+    color: #991b1b;
+  }
+  .trx-void-desc {
+    font-size: 0.9rem;
+    color: #7f1d1d;
+  }
+  .trx-date-form {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-color);
+  }
+  .trx-date-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .trx-date-input {
+    flex: 1 1 9.5rem;
+    min-width: 0;
+    font-size: max(16px, 0.875rem);
+    min-height: 44px;
+  }
+  .trx-date-submit {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+  }
+  html[data-theme="dark"] .trx-cancelled-banner {
+    background: rgba(220, 38, 38, 0.16);
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #fecaca;
+  }
+  html[data-theme="dark"] .trx-void-card {
+    border-color: rgba(248, 113, 113, 0.4);
+    background: rgba(127, 29, 29, 0.22);
+  }
+  html[data-theme="dark"] .trx-void-card .card-header {
+    background: rgba(127, 29, 29, 0.35);
+    border-bottom-color: rgba(248, 113, 113, 0.35);
+  }
+  html[data-theme="dark"] .trx-void-card .card-header h2,
+  html[data-theme="dark"] .trx-void-label {
+    color: #fecaca;
+  }
+  html[data-theme="dark"] .trx-void-desc {
+    color: #fca5a5;
+  }
+
+  @media (max-width: 900px) {
+    .trx-detail-grid {
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+    .trx-detail-side {
+      gap: 0.85rem;
+    }
+  }
+  @media (max-width: 768px) {
+    .trx-detail-title .btn {
+      width: auto !important;
+      margin-bottom: 0.5rem;
+    }
+    .trx-detail-head-actions {
+      width: 100%;
+    }
+    .trx-detail-head-actions .btn {
+      flex: 1 1 min(45%, 8.5rem);
+      min-height: 44px;
+    }
+    .trx-detail-grid .table th,
+    .trx-detail-grid .table td {
+      white-space: nowrap;
+    }
+    .trx-detail-grid .table td:first-child {
+      white-space: normal;
+      min-width: 140px;
+    }
+    .trx-date-submit {
+      flex: 0 0 auto;
+    }
+    .trx-void-card .btn-danger {
+      width: 100%;
+      min-height: 44px;
+    }
+  }
+</style>
+
 <div class="page-header">
-  <div>
-    <a href="/transactions" class="btn btn-secondary btn-sm" style="margin-bottom:0.5rem;display:inline-block">← Kembali ke Riwayat</a>
+  <div class="trx-detail-title">
+    <a href="/transactions" class="btn btn-secondary btn-sm" style="margin-bottom:0.5rem;display:inline-flex">← Kembali ke Riwayat</a>
     <h1>Faktur: <%= sale.invoice_number %></h1>
   </div>
-  <div style="display:flex;gap:0.5rem;align-items:center">
+  <div class="trx-detail-head-actions">
     <button onclick="window.open('/transactions/<%= sale.id %>/receipt', '_blank', 'width=400,height=600')" class="btn btn-primary">
       <%- icon('print') %> Cetak Ulang Struk
     </button>
@@ -16,19 +150,19 @@
 </div>
 
 <% if (sale.status === 'cancelled') { %>
-<div class="alert alert-danger" style="margin-bottom:1.5rem;padding:1rem;border-radius:8px;background:#fee2e2;border:1px solid #ef4444;color:#991b1b">
+<div class="alert alert-danger trx-cancelled-banner">
   <h4 style="margin-bottom:0.25rem"><%- icon('alert') %> Transaksi Telah Dibatalkan</h4>
   <p style="margin:0;font-size:0.9rem">
     Dibatalkan oleh <strong><%= sale.cancelled_by_name || 'Admin' %></strong> pada <%= new Date(sale.cancelled_at).toLocaleString('id-ID') %><br>
     <strong>Alasan:</strong> <%= sale.cancel_reason || '-' %>
   </p>
-  <p style="margin:0.25rem 0 0;font-size:0.85rem;color:#b91c1c">
+  <p style="margin:0.25rem 0 0;font-size:0.85rem">
     Seluruh stok barang pada transaksi ini telah otomatis dikembalikan ke inventaris toko.
   </p>
 </div>
 <% } %>
 
-<div class="detail-grid" style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+<div class="trx-detail-grid">
   <!-- Left: Items -->
   <div class="card">
     <div class="card-header">
@@ -63,7 +197,7 @@
   </div>
 
   <!-- Right: Summary & Info -->
-  <div style="display:flex;flex-direction:column;gap:1.5rem">
+  <div class="trx-detail-side">
     <div class="card">
       <div class="card-header">
         <h2>Rincian Pembayaran</h2>
@@ -138,13 +272,13 @@
             const saleDateJakarta = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(sale.created_at));
             const todayJakarta = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
           %>
-          <form action="/transactions/<%= sale.id %>/update-date" method="POST" style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--border-color)">
+          <form action="/transactions/<%= sale.id %>/update-date" method="POST" class="trx-date-form">
             <label for="sale_transaction_date" style="display:block;font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-bottom:0.35rem">
               Ubah Tanggal Transaksi (Admin)
             </label>
-            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center">
-              <input type="date" id="sale_transaction_date" name="transaction_date" class="form-control" value="<%= saleDateJakarta %>" max="<%= todayJakarta %>" required style="flex:1;min-width:140px;font-size:max(16px,0.875rem);min-height:38px">
-              <button type="submit" class="btn btn-sm btn-primary" style="min-height:38px">Simpan</button>
+            <div class="trx-date-row">
+              <input type="date" id="sale_transaction_date" name="transaction_date" class="form-control trx-date-input" value="<%= saleDateJakarta %>" max="<%= todayJakarta %>" required>
+              <button type="submit" class="btn btn-sm btn-primary trx-date-submit">Simpan</button>
             </div>
             <small class="text-muted" style="display:block;margin-top:0.25rem;font-size:0.75rem">Jam asli dipertahankan; laporan dan riwayat pembayaran ikut pindah tanggal.</small>
           </form>
@@ -205,17 +339,17 @@
 <% } %>
 
 <% if (isAdmin && sale.status === 'completed' && (!sale.returns || sale.returns.length === 0)) { %>
-<div class="card" style="border:1px solid #fca5a5;background:#fff1f2">
-  <div class="card-header" style="background:#fee2e2;border-bottom:1px solid #fecaca">
-    <h2 style="color:#991b1b"><%- icon('alert') %> Batalkan Transaksi (Void)</h2>
+<div class="card trx-void-card">
+  <div class="card-header">
+    <h2><%- icon('alert') %> Batalkan Transaksi (Void)</h2>
   </div>
   <div class="card-body">
-    <p style="font-size:0.9rem;color:#7f1d1d">
+    <p class="trx-void-desc">
       Pembatalan akan mengembalikan seluruh stok barang ke inventaris dan menandai transaksi sebagai dibatalkan. Tindakan ini tidak dapat diurungkan.
     </p>
     <form action="/transactions/<%= sale.id %>/cancel" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan transaksi ini? Stok akan otomatis dikembalikan.');">
       <div class="form-group">
-        <label for="reason" style="font-weight:600;color:#991b1b">Alasan Pembatalan <span style="color:red">*</span></label>
+        <label for="reason" class="trx-void-label" style="font-weight:600">Alasan Pembatalan <span style="color:red">*</span></label>
         <textarea name="reason" id="reason" class="form-control" rows="2" required placeholder="Contoh: Salah input pesanan / pelanggan batal bayar"></textarea>
       </div>
       <button type="submit" class="btn btn-danger">Batalkan Transaksi Sekarang</button>

@@ -510,6 +510,11 @@ html[data-theme="dark"] .branch-badge {
   border-color: #2b3f34;
 }
 
+.logout-form {
+  display: inline;
+  margin: 0;
+}
+
 .user-info {
   display: flex;
   align-items: center;
@@ -1296,31 +1301,32 @@ table tbody tr:nth-child(even) {
     min-width: 0;
   }
 
-  /* Header on Mobile — grows cleanly with OS font scale */
+  /* Header on Mobile — Row 1: menu + BarikLana | theme + logout; Row 2: store switcher */
   .top-header {
     min-height: 3.5rem;
     height: auto;
-    padding: 0.4rem 0.65rem;
+    padding: 0.45rem 0.65rem;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.45rem 0.5rem;
   }
 
   .header-left {
+    order: 1;
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
     min-width: 0;
     flex: 1 1 auto;
   }
 
   .sidebar-toggle {
-    min-width: 44px;
-    min-height: 44px;
-    width: 2.75rem;
-    height: 2.75rem;
+    min-width: 40px;
+    min-height: 40px;
+    width: 2.5rem;
+    height: 2.5rem;
     padding: 0 !important;
     border-radius: 8px !important;
     display: inline-flex !important;
@@ -1333,40 +1339,42 @@ table tbody tr:nth-child(even) {
   .mobile-brand-title {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 0.35rem !important;
     text-decoration: none !important;
     min-width: 0 !important;
     flex-shrink: 1 !important;
   }
 
-  .mobile-brand-logo {
-    height: 1.375rem;
-    width: auto;
-    max-width: 2.5rem;
-    object-fit: contain !important;
-    border-radius: 4px !important;
-    flex-shrink: 0 !important;
-    display: inline-block !important;
-    vertical-align: middle !important;
-  }
-
   .mobile-brand-text {
     font-weight: 800 !important;
-    font-size: clamp(0.875rem, 0.8rem + 0.4vw, 1rem) !important;
+    font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.05rem) !important;
     color: var(--text-main) !important;
     letter-spacing: -0.02em !important;
-    overflow-wrap: anywhere;
+    white-space: nowrap !important;
     line-height: 1.15 !important;
   }
 
   .header-right {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 0.4rem !important;
-    max-width: 100%;
+    display: contents !important;
+  }
+
+  .theme-switch {
+    order: 2;
+    margin-left: auto;
     flex-shrink: 0;
+  }
+
+  .logout-form {
+    order: 3;
+    display: inline-flex;
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .store-switcher-form {
+    order: 4;
+    flex: 1 0 100%;
+    width: 100%;
+    display: block;
   }
 
   .theme-switch-track {
@@ -1398,18 +1406,19 @@ table tbody tr:nth-child(even) {
   }
 
   .store-switcher-select {
-    min-height: 2.5rem;
+    width: 100%;
+    max-width: 100%;
+    min-height: 38px;
     height: auto;
-    max-width: min(10.5rem, 42vw);
-    font-size: 0.8125rem;
-    padding: 0.3rem 0.45rem;
+    font-size: max(16px, 0.875rem);
+    padding: 0.35rem 0.65rem;
   }
 
   .btn-logout {
-    min-width: 44px;
-    min-height: 44px;
-    width: 2.75rem;
-    height: 2.75rem;
+    min-width: 38px;
+    min-height: 38px;
+    width: 2.375rem;
+    height: 2.375rem;
     padding: 0 !important;
     border-radius: 8px !important;
     display: inline-flex !important;
@@ -1679,12 +1688,11 @@ table tbody tr:nth-child(even) {
 /* --- 4. Extra Small Phones (<= 400px) --- */
 @media (max-width: 400px) {
   .top-header {
-    padding: 0 0.55rem;
+    padding: 0.45rem 0.55rem;
   }
 
   .store-switcher-select {
-    max-width: min(8.5rem, 38vw);
-    font-size: 0.8rem;
+    font-size: max(16px, 0.85rem);
   }
 
   .stats-grid {
